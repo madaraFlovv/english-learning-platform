@@ -1,4 +1,4 @@
-import type { PlacementTestQuestion } from "../../types/placement";
+import type { PlacementTestQuestion } from "../types/placement";
 
 export const placementQuestions: PlacementTestQuestion[] = [
   {
