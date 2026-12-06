@@ -1,6 +1,6 @@
-# Englishly API Contract — Draft
+# Englishly API Contract
 
-> Planning document only. No backend endpoints are implemented yet. Endpoint names and payloads must be reviewed before backend development.
+> This document describes the current API and planned endpoints. Implemented endpoints are marked explicitly; planned endpoints are not available yet.
 
 ## Principles
 
@@ -20,7 +20,7 @@
 | POST | `/auth/logout` | End the current session |
 | GET | `/auth/me` | Return the current authenticated user and safe profile fields |
 
-For a browser application, prefer a server-managed session in an HttpOnly, Secure, SameSite cookie where practical. The exact CSRF strategy depends on the selected backend and deployment topology.
+**Implemented:** the API uses a server-managed session. The raw random token is returned only in an HttpOnly cookie; only its SHA-256 hash is stored in PostgreSQL. The cookie uses SameSite=Lax, Secure in production, and a seven-day expiry. Register/login are rate-limited to five attempts per 15 minutes. Mutating auth requests validate the exact configured frontend Origin.
 
 ## Profile
 
@@ -67,6 +67,20 @@ These are proposals, not implemented or finalized endpoints. A successful assess
 
 The server must verify that the lesson exists and belongs to the curriculum. It should calculate or validate score and completion rules rather than trusting a client-supplied `completed` flag. The highest verified level must never be lowered by a worse retake.
 
+## Current implementation status
+
+Implemented:
+- `GET /api/v1/health`
+- `GET /api/v1/health/ready`
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `GET /api/v1/auth/me`
+- `POST /api/v1/auth/logout`
+
+The database migration currently defines `User`, `Session`, `UserProgress`, `LessonProgress` and `PlacementAttempt`. The progress and placement models exist, but their feature API endpoints are not implemented yet.
+
+All profile, curriculum, progress and placement endpoints above remain planned unless listed in the implemented section.
+
 ## Consistent error shape
 
 Proposed format:
@@ -95,25 +109,9 @@ The frontend should map known error codes to user-friendly messages and avoid ex
 - Treat lesson answers and AI chat messages as untrusted input.
 - Add audit-safe operational logs without credentials, session cookies or unnecessary personal data.
 
-## Open decisions before implementation
+## Remaining decisions
 
-- Backend framework and hosting.
-- Database engine and schema/migrations.
-- Session storage and CSRF protection details.
-- Whether curriculum is served from the database or bundled/managed as versioned content.
+- Whether curriculum content should ever move from version-controlled frontend data into the database. For the MVP, it remains static because there is no curriculum admin/CMS requirement.
 - Exact progress attempt history and streak calculation rules.
+- Whether additional CSRF protection is needed if the frontend/backend deployment topology changes. Current auth mutations validate the configured Origin and use SameSite=Lax cookies.
 - Pagination/versioning needs as the curriculum and user base grow.
-
-
-## Backend implementation status — 2026-12-06
-
-The selected implementation stack is Fastify 5 + TypeScript + PostgreSQL + Prisma ORM 7 + Zod.
-
-Implemented endpoint:
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/v1/health` | Confirm that the API process is running |
-
-All other endpoints in this document remain planned. In particular, authentication, user profile, curriculum, placement and progress routes must not be treated as available until implemented and tested.
-
-The backend currently allows the frontend origin from `FRONTEND_ORIGIN` and uses cookie credentials in CORS configuration in preparation for browser sessions. This is not a complete authentication or CSRF implementation.
