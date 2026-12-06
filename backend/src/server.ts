@@ -33,7 +33,15 @@ const buildServer = async () => {
   app.setErrorHandler((error, request, reply) => {
     request.log.error(error);
 
-    if (error.statusCode === 429) {
+    const statusCode =
+      typeof error === "object" &&
+      error !== null &&
+      "statusCode" in error &&
+      typeof error.statusCode === "number"
+        ? error.statusCode
+        : 500;
+
+    if (statusCode === 429) {
       return reply.status(429).send({
         error: {
           code: "RATE_LIMIT_EXCEEDED",
@@ -42,7 +50,7 @@ const buildServer = async () => {
       });
     }
 
-    reply.status(error.statusCode ?? 500).send({
+    reply.status(statusCode).send({
       error: {
         code: "INTERNAL_SERVER_ERROR",
         message: "An unexpected error occurred.",
