@@ -2,6 +2,7 @@ import "dotenv/config";
 import cors from "@fastify/cors";
 import Fastify from "fastify";
 import { env } from "./config/env.js";
+import { prisma } from "./lib/prisma.js";
 import { registerHealthRoutes } from "./routes/health.js";
 
 const buildServer = async () => {
@@ -12,6 +13,10 @@ const buildServer = async () => {
   await app.register(cors, {
     origin: env.FRONTEND_ORIGIN,
     credentials: true,
+  });
+
+  app.addHook("onClose", async () => {
+    await prisma.$disconnect();
   });
 
   await registerHealthRoutes(app);
