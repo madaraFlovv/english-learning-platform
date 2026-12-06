@@ -1,4 +1,5 @@
 import { getLevels } from "./curriculumService";
+import type { CEFRLevelCode } from "../types/learning";
 import type {
   PlacementLevelResult,
   PlacementTestQuestion,
@@ -51,7 +52,7 @@ export const evaluatePlacementTest = (
     };
   });
 
-  let estimatedLevel = levelOrder[0];
+  let estimatedLevel: CEFRLevelCode = levelOrder[0];
 
   for (const result of levelResults) {
     if (!result.passed) break;
