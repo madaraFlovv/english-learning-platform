@@ -223,3 +223,21 @@ The product direction is to evolve the current Level → Topic → Lesson → Ex
 ## Shared HTTP client foundation
 
 The frontend/src/services/apiClient.ts module provides the single apiRequest<T>() entry point for future HTTP calls. It reads the public VITE_API_BASE_URL setting (default /api/v1), sends browser credentials with requests by default, parses JSON responses, handles 204 No Content, and normalizes API/network failures into ApiError (status, code, message, details). It contains no secrets and is not yet used by mock feature services. Add endpoint-specific methods only when the backend endpoints are implemented.
+
+
+## Backend foundation (started 2026-12-06)
+
+The repository now includes a separate `backend/` Node.js application alongside `frontend/`.
+
+Selected backend stack:
+- Node.js + TypeScript
+- Fastify 5 for the HTTP API
+- PostgreSQL as the relational database
+- Prisma ORM 7 for schema, migrations and typed database access
+- Zod for environment and request validation
+
+The backend currently implements only the application bootstrap, environment validation, CORS configuration and `GET /api/v1/health`. Database models, Prisma Client initialization, authentication, curriculum endpoints and persistent progress are not implemented yet.
+
+The backend is intentionally able to start before `DATABASE_URL` is configured. Database-dependent work begins after a Neon PostgreSQL database is created and its connection string is added to the ignored local `backend/.env` file.
+
+Local backend commands are run from `backend/`. The frontend remains in `frontend/` and is not yet connected to the API.
