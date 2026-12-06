@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -29,6 +30,7 @@ type AuthContextValue = {
   login: (credentials: AuthCredentials) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
   logout: () => Promise<void>;
+  retryAuth: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -67,6 +69,24 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     };
   }, []);
 
+  const retryAuth = useCallback(async () => {
+    setStatus("loading");
+
+    try {
+      const response = await getCurrentUser();
+
+      setUser(response.user);
+      setStatus("authenticated");
+    } catch (error: unknown) {
+      setUser(null);
+      setStatus(
+        error instanceof ApiError && error.status === 401
+          ? "unauthenticated"
+          : "error",
+      );
+    }
+  }, []);
+
   const login = async (credentials: AuthCredentials) => {
     const response = await loginRequest(credentials);
 
@@ -89,7 +109,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, status, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, status, login, register, logout, retryAuth }}
+    >
       {children}
     </AuthContext.Provider>
   );
