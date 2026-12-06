@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { getExercisesByLesson, getLevelById, getLessonById, getTopicById } from "../../services/curriculumService";
@@ -11,7 +11,7 @@ const normalizeAnswer = (answer: string) => {
   return answer.trim().toLowerCase();
 };
 
-const ExercisePage = () => {
+const ExercisePageContent = () => {
   const { lessonId } = useParams();
   const { completeLesson, progress: userProgress } = useProgress();
 
@@ -24,15 +24,6 @@ const ExercisePage = () => {
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-
-  // Reset exercise state when the user opens another lesson.
-  useEffect(() => {
-    setCurrentQuestion(0);
-    setSelectedAnswer(null);
-    setIsAnswered(false);
-    setScore(0);
-    setIsFinished(false);
-  }, [lessonId]);
 
   if (!lesson) {
     return (
@@ -319,6 +310,13 @@ const ExercisePage = () => {
       </div>
     </div>
   );
+};
+
+const ExercisePage = () => {
+  const { lessonId } = useParams();
+
+  // A new lesson gets fresh exercise state without an effect-driven reset.
+  return <ExercisePageContent key={lessonId ?? "missing"} />;
 };
 
 export default ExercisePage;
