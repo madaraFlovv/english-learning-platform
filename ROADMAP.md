@@ -104,3 +104,45 @@ Build a coherent, understandable product in small milestones. Keep the MVP focus
 - The backend is authoritative for identity, authorization, scoring and saved progress.
 - Frontend route guards improve navigation and UX; they do not replace backend authorization.
 - AI Tutor is postponed until the core learning flow and persistence are stable.
+
+
+## Phase 8 — Public experience and onboarding UX (after core functionality)
+
+This phase is intentionally scheduled after authentication, persistent progress and the main learning flow are stable. The current route guards are a temporary authenticated-app boundary; revisit them as part of this phase rather than weakening backend authorization.
+
+### Guest experience
+- [ ] Add a public welcome/landing page that explains what Englishly does before asking visitors to register.
+- [ ] Introduce Guest Mode with read-only access to selected roadmap, levels, topics and sample lesson content.
+- [ ] Let guests explore the product without creating an account or losing their place through an unexpected redirect.
+- [ ] Gate account-specific actions (saving progress, completing tracked exercises, placement history, account page and syncing progress) behind authentication.
+- [ ] When a guest tries a gated action, explain why an account is needed and offer login/register without discarding the current page or lesson context.
+- [ ] Define exactly which lesson/exercise interactions can be previewed as a guest and which require an account.
+- [ ] Keep all authorization and ownership checks on the backend; hiding a button or guarding a frontend route is not security.
+
+### Product tour and guidance
+- [ ] Add an optional Product Tour / Onboarding Tour for first-time visitors and new registered users.
+- [ ] Explain the roadmap, CEFR levels, topics, lessons, exercises and progress indicators using short contextual hints.
+- [ ] Let users skip, pause and restart the tour; never trap them in it.
+- [ ] Show the tour only when useful, and remember completion/dismissal appropriately.
+- [ ] Add small contextual hints or empty-state guidance where a full tour would be excessive.
+
+### Navigation and motion
+- [ ] Replace abrupt route changes with restrained page transitions and clear loading/skeleton states.
+- [ ] Add subtle animations for page appearance, menus, dialogs and progress updates.
+- [ ] Keep transitions short and functional; avoid decorative animation that delays navigation or distracts from learning.
+- [ ] Respect `prefers-reduced-motion` and provide an accessible reduced-motion experience.
+- [ ] Preserve keyboard navigation, focus management and clear announcements for route changes and gated actions.
+- [ ] Review mobile navigation and ensure the tour works on narrow screens.
+
+### Suggested access model to validate before implementation
+
+| Area | Guest | Authenticated user |
+|---|---|---|
+| Welcome page and product tour | Yes | Yes, can revisit |
+| Roadmap and curriculum previews | Read-only | Full access according to verified level |
+| Sample lesson content | Preview | Full lesson access |
+| Tracked exercise completion | No; show sign-in explanation | Yes |
+| Placement result and saved progress | Not saved to an account | Persisted per user |
+| Account and progress history | No | Yes |
+
+This is a product direction, not a finalized permission matrix. Confirm the exact guest limits before implementation.
