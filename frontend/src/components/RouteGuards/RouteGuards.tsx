@@ -37,10 +37,10 @@ export const PublicOnlyRoute = () => {
   const { status } = useAuth();
 
   if (status === "loading") return <AuthLoading />;
-  if (status === "error") return <AuthError />;
   if (status === "authenticated") {
     return <Navigate to="/" replace />;
   }
 
+  // Keep login and registration accessible if the session check fails.
   return <Outlet />;
 };
