@@ -35,7 +35,7 @@ npm run build
 
 ## Database
 
-The project uses PostgreSQL and Prisma ORM 7. Add the Neon connection string to `DATABASE_URL` in the local `.env` file. Never commit `.env` or send the connection string in chat.
+The project uses PostgreSQL and Prisma ORM 7. Add the pooled Neon connection string to `DATABASE_URL` for application runtime and the direct Neon connection string to `DIRECT_URL` for Prisma CLI commands and migrations. Never commit `.env` or send either connection string in chat.
 
 After the Prisma data models are added:
 
