@@ -103,3 +103,17 @@ The frontend should map known error codes to user-friendly messages and avoid ex
 - Whether curriculum is served from the database or bundled/managed as versioned content.
 - Exact progress attempt history and streak calculation rules.
 - Pagination/versioning needs as the curriculum and user base grow.
+
+
+## Backend implementation status — 2026-12-06
+
+The selected implementation stack is Fastify 5 + TypeScript + PostgreSQL + Prisma ORM 7 + Zod.
+
+Implemented endpoint:
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/health` | Confirm that the API process is running |
+
+All other endpoints in this document remain planned. In particular, authentication, user profile, curriculum, placement and progress routes must not be treated as available until implemented and tested.
+
+The backend currently allows the frontend origin from `FRONTEND_ORIGIN` and uses cookie credentials in CORS configuration in preparation for browser sessions. This is not a complete authentication or CSRF implementation.
