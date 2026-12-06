@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import styles from "./LandingPage.module.css";
 
@@ -10,11 +10,8 @@ import { useProgress } from "../../context/ProgressContext";
 const LandingPage = () => {
   const learningData = getLearningData();
   const { progress: mockProgress, setCurrentLevel } = useProgress();
-  const [selectedLevelId, setSelectedLevelId] = useState(mockProgress.currentLevelId);
-
-  useEffect(() => {
-    setSelectedLevelId(mockProgress.currentLevelId);
-  }, [mockProgress.currentLevelId]);
+  const [previewLevelId, setPreviewLevelId] = useState<string | null>(null);
+  const selectedLevelId = previewLevelId ?? mockProgress.currentLevelId;
 
   const currentLevel = learningData.levels.find(
     (level) => level.id === selectedLevelId,
@@ -30,10 +27,11 @@ const LandingPage = () => {
 
     if (!selectedLevel) return;
 
-    setSelectedLevelId(levelId);
-
     if (selectedLevel.order <= maximumAvailableOrder) {
       setCurrentLevel(levelId);
+      setPreviewLevelId(null);
+    } else {
+      setPreviewLevelId(levelId);
     }
   };
 
