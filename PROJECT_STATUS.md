@@ -107,3 +107,20 @@ The frontend integration foundation is prepared, but the product frontend is not
 - Placement scoring now reads level definitions through curriculumService and rejects an empty or incomplete level question bank.
 
 Still intentionally outside this frontend foundation milestone: real authentication, persistence, AI Tutor, module-level curriculum and skip tests, complete A1–C1 lesson/exercise content, onboarding, automated tests, and final visual polish. The browser UI still requires a local build/lint run and manual route-flow verification after pulling the latest branch. Do not claim these items are complete.
+
+
+## Backend foundation checkpoint — 2026-12-06
+
+- [x] Select Node.js + TypeScript + Fastify, PostgreSQL, Prisma and Zod.
+- [x] Add `backend/` application scaffold.
+- [x] Add Fastify server bootstrap and `GET /api/v1/health`.
+- [x] Add environment validation and local CORS configuration.
+- [x] Add Prisma 7 configuration and an initial empty PostgreSQL schema.
+- [x] Add backend environment example and ignore local secrets.
+- [ ] Install backend dependencies and run the first local build.
+- [ ] Create Neon PostgreSQL database and configure local `DATABASE_URL`.
+- [ ] Design actual user, curriculum and progress models against existing frontend data.
+- [ ] Implement authentication, curriculum endpoints and persistent progress.
+- [ ] Connect frontend feature services to the live API.
+
+The backend scaffold has been committed, but it is not a complete backend. No database connection, tables, auth or feature endpoints are active yet. Build/runtime verification must be performed locally after pulling the branch.
