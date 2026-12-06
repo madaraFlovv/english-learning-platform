@@ -235,3 +235,20 @@ When asked to continue development, first summarize the relevant current state a
 ## New product decision: module-based learning path (planned)
 
 The future learning hierarchy should be Level → Module → Lesson → Exercise. Each module has an end-of-module assessment. Learners can either complete the lessons or attempt the assessment immediately; passing demonstrates prior knowledge and unlocks the next module. Store the completion method separately (lesson-based completion vs assessment pass), along with the score and completion timestamp. This is a planned redesign, not current functionality. The current Topic-based curriculum remains authoritative until the migration is implemented. Update the API contract and database model when backend design begins.
+
+
+## Backend implementation update — 2026-12-06
+
+The selected backend stack is Node.js + TypeScript + Fastify 5, PostgreSQL, Prisma ORM 7 and Zod.
+
+A `backend/` directory now exists at repository root. It contains:
+- `src/server.ts` — Fastify bootstrap, CORS, error handler and server startup.
+- `src/config/env.ts` — Zod validation for runtime environment variables.
+- `src/routes/health.ts` — `GET /api/v1/health`.
+- `prisma/schema.prisma` and `prisma.config.ts` — Prisma 7 PostgreSQL configuration.
+- `.env.example` — safe local configuration template.
+- `package.json`, `tsconfig.json`, `README.md`.
+
+Only the backend foundation is implemented. No Prisma models/client, database connection, auth, curriculum API or persisted progress exists yet. The first local task is to install dependencies and verify the health endpoint. Then create a Neon PostgreSQL database and place its connection string only in the ignored local `backend/.env` file. Never commit or share that value.
+
+The backend is designed to start without a database URL while the initial server scaffold is being tested. Prisma CLI commands require `DATABASE_URL`.
