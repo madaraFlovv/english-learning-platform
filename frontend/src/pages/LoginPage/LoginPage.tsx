@@ -1,22 +1,35 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-import { login } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
+import { ApiError } from "../../services/apiClient";
 import styles from "../AuthPage.module.css";
 
 const LoginPage = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+    setIsSubmitting(true);
 
-    const result = await login({ email, password });
-
-    if (result.status === "not-configured") {
-      setMessage("Demo only: login will be available after the backend is connected.");
+    try {
+      await login({ email, password });
+      navigate("/", { replace: true });
+    } catch (error) {
+      setMessage(
+        error instanceof ApiError
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -34,6 +47,7 @@ const LoginPage = () => {
             name="email"
             placeholder="Email"
             autoComplete="email"
+            maxLength={254}
             required
           />
 
@@ -45,15 +59,20 @@ const LoginPage = () => {
             name="password"
             placeholder="Password"
             autoComplete="current-password"
+            maxLength={128}
             required
           />
 
-          <button className={styles["auth-button"]} type="submit">
-            Log In
+          <button
+            className={styles["auth-button"]}
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Logging in..." : "Log In"}
           </button>
 
           {message && (
-            <p className={styles["auth-message"]} role="status" aria-live="polite">
+            <p className={styles["auth-message"]} role="alert">
               {message}
             </p>
           )}

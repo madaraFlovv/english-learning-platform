@@ -1,14 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
-import { register } from "../../services/authService";
+import { useAuth } from "../../context/AuthContext";
+import { ApiError } from "../../services/apiClient";
 import styles from "../AuthPage.module.css";
 
 const RegisterPage = () => {
+  const navigate = useNavigate();
+  const { register } = useAuth();
+
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmedPassword, setConfirmedPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -19,10 +25,19 @@ const RegisterPage = () => {
       return;
     }
 
-    const result = await register({ email, password });
+    setIsSubmitting(true);
 
-    if (result.status === "not-configured") {
-      setMessage("Demo only: account registration is not connected yet.");
+    try {
+      await register({ name, email, password });
+      navigate("/placement-test", { replace: true });
+    } catch (error) {
+      setMessage(
+        error instanceof ApiError
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -34,12 +49,26 @@ const RegisterPage = () => {
         <form className={styles["auth-form"]} onSubmit={handleSubmit}>
           <input
             className={styles["auth-input"]}
+            type="text"
+            name="name"
+            placeholder="Name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            autoComplete="name"
+            minLength={2}
+            maxLength={40}
+            required
+          />
+
+          <input
+            className={styles["auth-input"]}
             type="email"
             name="email"
             placeholder="Email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
+            maxLength={254}
             required
           />
 
@@ -52,6 +81,7 @@ const RegisterPage = () => {
             placeholder="Password"
             autoComplete="new-password"
             minLength={8}
+            maxLength={128}
             required
           />
 
@@ -64,15 +94,20 @@ const RegisterPage = () => {
             placeholder="Confirm password"
             autoComplete="new-password"
             minLength={8}
+            maxLength={128}
             required
           />
 
-          <button className={styles["auth-button"]} type="submit">
-            Create
+          <button
+            className={styles["auth-button"]}
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Creating account..." : "Create"}
           </button>
 
           {message && (
-            <p className={styles["auth-message"]} role="status" aria-live="polite">
+            <p className={styles["auth-message"]} role="alert">
               {message}
             </p>
           )}

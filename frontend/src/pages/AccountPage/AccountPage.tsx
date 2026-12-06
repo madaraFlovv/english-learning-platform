@@ -1,14 +1,17 @@
-import type { ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
+import { useNavigate } from "react-router-dom";
 
+import { useAuth } from "../../context/AuthContext";
 import { useProgress } from "../../context/ProgressContext";
 import { getLearningData } from "../../services/curriculumService";
-import { getCurrentUserProfile } from "../../services/profileService";
 
 import styles from "./AccountPage.module.css";
 
 const AccountPage = () => {
+  const navigate = useNavigate();
+  const { user, status, logout } = useAuth();
   const { progress, setCurrentLevel } = useProgress();
-  const profile = getCurrentUserProfile();
+  const [authMessage, setAuthMessage] = useState("");
   const { levels, topics, lessons } = getLearningData();
 
   const currentLevel = levels.find((level) => level.id === progress.currentLevelId);
@@ -54,6 +57,17 @@ const AccountPage = () => {
     setCurrentLevel(event.target.value);
   };
 
+  const handleLogout = async () => {
+    setAuthMessage("");
+
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch {
+      setAuthMessage("Could not log out. Please try again.");
+    }
+  };
+
   return (
     <div className={styles["account-page"]}>
       <header className={styles["page-header"]}>
@@ -70,15 +84,36 @@ const AccountPage = () => {
           </div>
           <div className={styles["profile-card"]}>
             <div className={styles["profile-avatar"]} aria-hidden="true">
-              {profile.name.charAt(0).toUpperCase()}
+              {user?.name.charAt(0).toUpperCase() ?? "?"}
             </div>
             <div className={styles["profile-details"]}>
-              <strong>{profile.name}</strong>
-              <span>{profile.email}</span>
-              <small>Demo profile</small>
+              <strong>{user?.name ?? "Guest"}</strong>
+              <span>{user?.email ?? "Not signed in"}</span>
+              <small>
+                {status === "loading"
+                  ? "Checking session..."
+                  : user
+                    ? "Connected account"
+                    : "No active session"}
+              </small>
             </div>
+            {user && (
+              <button
+                className={styles["logout-button"]}
+                type="button"
+                onClick={handleLogout}
+              >
+                Log out
+              </button>
+            )}
           </div>
         </div>
+
+        {authMessage && (
+          <p className={styles["auth-message"]} role="alert">
+            {authMessage}
+          </p>
+        )}
 
         <div className={styles["stats-grid"]}>
           <article className={styles["stat-card"]}>
