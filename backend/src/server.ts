@@ -1,8 +1,11 @@
 import "dotenv/config";
 import cors from "@fastify/cors";
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 import { env } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
+import { registerAuthRoutes } from "./routes/auth.js";
 import { registerHealthRoutes } from "./routes/health.js";
 
 const buildServer = async () => {
@@ -15,14 +18,29 @@ const buildServer = async () => {
     credentials: true,
   });
 
+  await app.register(cookie);
+  await app.register(rateLimit, {
+    global: false,
+  });
+
   app.addHook("onClose", async () => {
     await prisma.$disconnect();
   });
 
   await registerHealthRoutes(app);
+  await registerAuthRoutes(app);
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error(error);
+
+    if (error.statusCode === 429) {
+      return reply.status(429).send({
+        error: {
+          code: "RATE_LIMIT_EXCEEDED",
+          message: "Too many attempts. Please try again later.",
+        },
+      });
+    }
 
     reply.status(error.statusCode ?? 500).send({
       error: {
