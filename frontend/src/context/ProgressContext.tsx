@@ -56,6 +56,8 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
   );
 };
 
+// This custom hook is intentionally exported alongside its provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useProgress = () => {
   const context = useContext(ProgressContext);
 
