@@ -95,6 +95,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   );
 };
 
+// This custom hook is intentionally exported alongside its provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
 
