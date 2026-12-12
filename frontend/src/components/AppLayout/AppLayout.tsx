@@ -19,10 +19,7 @@ const AppLayout = () => {
     try { localStorage.setItem("englishly-theme", theme); }
     catch { /* Theme remains active for this session. */ }
 
-    const transitionId = window.setTimeout(() => {
-      root.classList.remove("theme-transition");
-    }, 260);
-
+    const transitionId = window.setTimeout(() => root.classList.remove("theme-transition"), 260);
     return () => window.clearTimeout(transitionId);
   }, [theme]);
 
@@ -43,6 +40,9 @@ const AppLayout = () => {
           </NavLink>
           <NavLink to="/reference" className={({ isActive }) => navClass(isActive)}>
             <span className={styles.navigationIcon} aria-hidden="true">▤</span><span>Справочник</span>
+          </NavLink>
+          <NavLink to="/ai" className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">✦</span><span>AI-репетитор</span><span className={styles.comingSoon}>скоро</span>
           </NavLink>
           <NavLink to="/account" className={({ isActive }) => navClass(isActive)}>
             <span className={styles.navigationIcon} aria-hidden="true">◎</span><span>Профиль</span>
