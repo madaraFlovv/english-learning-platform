@@ -4,6 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../services/apiClient";
 import styles from "../AuthPage.module.css";
 
+const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -17,16 +19,28 @@ const RegisterPage = () => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+    if (name.trim().length < 2) {
+      setMessage("Имя должно содержать минимум 2 символа.");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setMessage("Введи корректный адрес электронной почты.");
+      return;
+    }
+    if (password.length < 8 || password.length > 128) {
+      setMessage("Пароль должен содержать от 8 до 128 символов.");
+      return;
+    }
     if (password !== confirmedPassword) {
       setMessage("Пароли не совпадают.");
       return;
     }
     setIsSubmitting(true);
     try {
-      await register({ name, email, password });
+      await register({ name: name.trim(), email: email.trim(), password });
       navigate("/placement-test", { replace: true });
     } catch (error) {
-      setMessage(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
+      setMessage(error instanceof ApiError ? error.message : "Не удалось создать аккаунт. Попробуй ещё раз.");
     } finally {
       setIsSubmitting(false);
     }
@@ -49,7 +63,7 @@ const RegisterPage = () => {
         <section className={styles["auth-card"]}>
           <h2 className={styles["auth-title"]}>Create your account</h2>
           <p className={styles["auth-subtitle"]}>Начни с короткого теста и получи свой учебный маршрут.</p>
-          <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+          <form className={styles["auth-form"]} onSubmit={handleSubmit} noValidate>
             <label className={styles["auth-field"]}>Имя
               <input className={styles["auth-input"]} type="text" name="name" placeholder="Как к тебе обращаться?" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} maxLength={40} required />
             </label>
