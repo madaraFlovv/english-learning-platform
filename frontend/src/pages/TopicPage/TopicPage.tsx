@@ -9,7 +9,7 @@ const TopicPage = () => {
   const { progress } = useProgress();
   const { topicId } = useParams();
   const location = useLocation();
-  const isReferenceMode = (location.state as { fromReference?: boolean } | null)?.fromReference === true;
+  const isReferenceMode = new URLSearchParams(location.search).get("source") === "reference";
   const topic = topicId ? getTopicById(topicId) : undefined;
 
   if (!topic) return <div className={styles["topic-page"]}><h1>Тема не найдена</h1><p>Такой темы нет в справочнике.</p><Link to="/reference">Открыть справочник</Link></div>;
