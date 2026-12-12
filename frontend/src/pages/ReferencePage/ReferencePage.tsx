@@ -69,7 +69,7 @@ const ReferencePage = () => {
             {group.topics.map((topic) => {
               const reference = topicReference[topic.id];
               return (
-                <Link to={"/topic/" + topic.id} state={{ fromReference: true }} className={styles.topicCard} key={topic.id}>
+                <Link to={"/topic/" + topic.id + "?source=reference"} className={styles.topicCard} key={topic.id}>
                   <div className={styles.cardMeta}><span>{getLevelCode(topic.levelId)}</span><span>{reference?.sections.length ?? 0} блоков</span></div>
                   <h3>{topic.title}</h3>
                   <p>{topic.description}</p>
