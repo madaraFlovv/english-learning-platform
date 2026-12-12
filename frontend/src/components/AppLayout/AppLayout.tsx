@@ -13,9 +13,17 @@ const AppLayout = () => {
   const location = useLocation();
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.classList.add("theme-transition");
+    root.dataset.theme = theme;
     try { localStorage.setItem("englishly-theme", theme); }
     catch { /* Theme remains active for this session. */ }
+
+    const transitionId = window.setTimeout(() => {
+      root.classList.remove("theme-transition");
+    }, 260);
+
+    return () => window.clearTimeout(transitionId);
   }, [theme]);
 
   const toggleTheme = () => setTheme((current) => current === "light" ? "dark" : "light");
