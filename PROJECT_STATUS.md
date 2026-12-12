@@ -1,93 +1,73 @@
 # Englishly — Project Status
 
-Last reviewed: 2026-12-06  
-Active branch: `frontend`
+Last reviewed: 2026-12-12  
+Active branch: `main`
 
 ## Current stage
 
-**Backend foundation and real authentication are implemented. The next milestone is persistent learning progress.**
+**The core authenticated application is deployed. The current development focus is curriculum depth and product UX.**
 
-The project already has a working React frontend, a Fastify backend, a PostgreSQL database schema and real register/login/session flows. The learning curriculum and most learning progress are still served from static/mock frontend data.
+Englishly uses a React + TypeScript frontend, a Fastify backend and PostgreSQL on Neon. Registration, login, logout and server-side sessions are implemented. The roadmap covers CEFR A1–C1 and the topic reference now contains Russian explanations with English examples.
 
 ## Technology
 
 | Area | Technology |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, React Router |
-| Styling | CSS Modules |
-| Frontend state | React Context |
+| Frontend | React 19, TypeScript 6, Vite 8, React Router |
+| Styling | CSS Modules, CSS variables, light/dark themes |
 | Backend | Node.js, TypeScript, Fastify 5 |
 | Database | PostgreSQL on Neon |
-| ORM | Prisma 7 with PostgreSQL adapter |
+| ORM | Prisma 7 |
 | Validation | Zod |
 | Authentication | Server-side sessions in HttpOnly cookies |
 
 ## Implemented
 
 ### Frontend
-- [x] React + TypeScript + Vite application.
-- [x] Nested routing and shared application layout.
-- [x] Roadmap, topic, lesson, exercise, placement test and account pages.
-- [x] Static CEFR curriculum structure from A1 to C1.
-- [x] Mock lesson progress and placement result flow.
-- [x] Shared API client with JSON parsing, cookie credentials and normalized errors.
-- [x] Real registration, login, current-user lookup and logout through the backend.
-- [x] Auth state in `AuthContext`.
-- [x] Protected application routes and public-only login/register routes.
-- [x] Session loading and recoverable server-error states in route guards.
-- [x] Environment files ignored by Git; frontend API URL is configured through `VITE_API_BASE_URL`.
+- [x] React + TypeScript + Vite application and nested routing.
+- [x] CEFR curriculum structure from A1 to C1.
+- [x] Topic reference directory with search and level filters.
+- [x] Russian-language topic explanations and English examples for the current 20 curriculum topics.
+- [x] Topic, lesson, exercise, placement test and account pages.
+- [x] Registration, login, current-user lookup and logout through the backend.
+- [x] Auth state, protected routes and session recovery states.
+- [x] Refreshed neutral light theme and green-tinted dark theme.
+- [x] Poppins font with system fallbacks.
+- [x] Responsive mobile navigation using safe-area insets and small viewport units.
+- [x] Reduced-motion support and restrained page transitions.
+- [x] Redesigned login and registration pages.
 
 ### Backend and database
 - [x] Fastify server and environment validation.
-- [x] CORS configured for the configured frontend origin with credentials.
-- [x] Prisma 7 connected to Neon PostgreSQL.
-- [x] Initial migration applied and Prisma Client generated.
-- [x] Database models: `User`, `Session`, `UserProgress`, `LessonProgress`, `PlacementAttempt`.
-- [x] Health endpoints: `GET /api/v1/health` and `GET /api/v1/health/ready`.
-- [x] Auth endpoints:
-  - `POST /api/v1/auth/register`
-  - `POST /api/v1/auth/login`
-  - `GET /api/v1/auth/me`
-  - `POST /api/v1/auth/logout`
-- [x] Server-side password hashing with salted scrypt and timing-safe verification.
-- [x] Random session tokens; only token hashes are stored in the database.
-- [x] HttpOnly session cookie; Secure in production; SameSite=Lax; seven-day expiry.
-- [x] Authentication rate limits and request-origin validation.
-- [x] Safe user response excludes password hashes and session secrets.
+- [x] CORS configured for the frontend origin with credentials.
+- [x] Prisma connected to Neon PostgreSQL.
+- [x] User, Session, UserProgress, LessonProgress and PlacementAttempt models.
+- [x] Health and database readiness endpoints.
+- [x] Registration, login, current-user lookup and logout endpoints.
+- [x] Password hashing, hashed session tokens, HttpOnly cookies and authentication rate limits.
 
-## Not implemented yet
+## Known limitations / next work
 
-- [ ] Progress read/write API.
-- [ ] Replace mock progress in `ProgressContext` with backend data.
-- [ ] Persist placement-test attempts and verified level.
-- [ ] Restore user progress after logout/login and across devices.
-- [ ] Automated frontend/backend tests.
-- [ ] Full A1–C1 lesson and exercise content.
-- [ ] Module-based curriculum and module assessments.
-- [ ] AI tutor.
-- [ ] Production deployment and final visual polish.
+- [ ] Persist lesson progress and current level through authenticated backend endpoints.
+- [ ] Persist placement attempts and verified level.
+- [ ] Add exercise sets beyond the initial Present Simple lesson.
+- [ ] Expand and pedagogically review the A1–C1 reference content.
+- [ ] Decide and implement module-based curriculum and module assessments.
+- [ ] Add automated frontend/backend tests and CI checks.
+- [ ] Complete cross-browser visual testing on iOS Safari and Android browsers.
+- [ ] AI tutor remains intentionally out of scope for the current release.
 
-## Important architecture decisions
+## Architecture decisions
 
-- Static curriculum content (levels, topics, lessons and exercises) stays in version-controlled frontend data for the MVP. There is no admin/CMS requirement that justifies moving it into the database yet.
-- User-owned data (current level, verified level, lesson progress and placement attempts) belongs in PostgreSQL.
-- The backend is authoritative for authentication, access control, scoring and persisted progress. Frontend route guards improve UX but are not a security boundary; private API endpoints must enforce authentication and ownership independently.
+- Curriculum content remains version-controlled frontend data for the MVP; a CMS is not required yet.
+- User-owned progress and placement history belong in PostgreSQL, not shared mock data or browser storage.
+- The backend is authoritative for authentication, access control and persisted progress.
 - Session tokens are never stored in localStorage or exposed to frontend JavaScript.
-- AI provider keys must remain on the backend and must never be placed in Vite environment variables.
-
-## Next milestone
-
-1. Pull the latest `frontend` branch.
-2. Run frontend build/lint and backend build locally.
-3. Verify route guards for logged-in and logged-out states.
-4. Implement progress API using the existing `UserProgress` and `LessonProgress` models.
-5. Connect `ProgressContext` to the API and verify that progress survives refresh and re-login.
-6. Persist placement attempts and update the user's highest verified level.
-7. Test the complete demo path: register → placement → roadmap → lesson → exercise → saved progress → re-login.
+- AI provider keys must remain on the backend and are not part of this release.
 
 ## Local development
 
 - Frontend directory: `frontend/`
 - Backend directory: `backend/`
-- Frontend API base URL: `VITE_API_BASE_URL=http://localhost:3000/api/v1` in the local frontend `.env`.
+- Frontend API base URL: `VITE_API_BASE_URL=http://localhost:3000/api/v1` in `frontend/.env`.
 - Backend secrets and database URLs belong only in `backend/.env`; never commit them.

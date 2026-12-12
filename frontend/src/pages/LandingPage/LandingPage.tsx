@@ -9,15 +9,15 @@ import { useProgress } from "../../context/ProgressContext";
 
 const LandingPage = () => {
   const learningData = getLearningData();
-  const { progress: mockProgress, setCurrentLevel } = useProgress();
+  const { progress: progress, setCurrentLevel } = useProgress();
   const [previewLevelId, setPreviewLevelId] = useState<string | null>(null);
-  const selectedLevelId = previewLevelId ?? mockProgress.currentLevelId;
+  const selectedLevelId = previewLevelId ?? progress.currentLevelId;
 
   const currentLevel = learningData.levels.find(
     (level) => level.id === selectedLevelId,
   );
   const verifiedLevel = learningData.levels.find(
-    (level) => level.id === mockProgress.highestVerifiedLevelId,
+    (level) => level.id === progress.highestVerifiedLevelId,
   );
   const maximumAvailableOrder = verifiedLevel?.order ?? learningData.levels[0]?.order ?? 1;
   const isSelectedLevelLocked = (currentLevel?.order ?? 1) > maximumAvailableOrder;
@@ -49,7 +49,7 @@ const LandingPage = () => {
 
   const getLessonStatus = (lessonId: string) => {
     return (
-      mockProgress.lessonProgress.find(
+      progress.lessonProgress.find(
         (progress) => progress.lessonId === lessonId,
       )?.status ?? "not-started"
     );
@@ -143,7 +143,7 @@ const LandingPage = () => {
         </div>
 
         <div className={styles["streak-card"]}>
-          <span className={styles["streak-number"]}>{mockProgress.streakDays}</span>
+          <span className={styles["streak-number"]}>{progress.streakDays}</span>
 
           <div>
             <span className={styles["streak-title"]}>Day streak</span>
