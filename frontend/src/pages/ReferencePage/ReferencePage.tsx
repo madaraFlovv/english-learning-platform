@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { topicReference } from "../../data/topicReference";
 import { getLearningData } from "../../services/curriculumService";
@@ -9,18 +9,16 @@ const ReferencePage = () => {
   const [query, setQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
 
-  const filteredTopics = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return topics.filter((topic) => {
-      const levelMatches = selectedLevel === "all" || topic.levelId === selectedLevel;
-      const reference = topicReference[topic.id];
-      const textMatches = !normalizedQuery ||
-        topic.title.toLocaleLowerCase().includes(normalizedQuery) ||
-        topic.description.toLocaleLowerCase().includes(normalizedQuery) ||
-        reference?.introduction.toLocaleLowerCase().includes(normalizedQuery);
-      return levelMatches && textMatches;
-    });
-  }, [query, selectedLevel, topics]);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredTopics = topics.filter((topic) => {
+    const levelMatches = selectedLevel === "all" || topic.levelId === selectedLevel;
+    const reference = topicReference[topic.id];
+    const textMatches = !normalizedQuery ||
+      topic.title.toLocaleLowerCase().includes(normalizedQuery) ||
+      topic.description.toLocaleLowerCase().includes(normalizedQuery) ||
+      (reference?.introduction.toLocaleLowerCase().includes(normalizedQuery) ?? false);
+    return levelMatches && textMatches;
+  });
 
   return (
     <div className={styles.page}>
