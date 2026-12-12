@@ -4,55 +4,84 @@ import { topicReference } from "../../data/topicReference";
 import { getLearningData } from "../../services/curriculumService";
 import styles from "./ReferencePage.module.css";
 
+type ReferenceGroup = {
+  id: string;
+  title: string;
+  description: string;
+  matches: RegExp;
+};
+
+const referenceGroups: ReferenceGroup[] = [
+  { id: "grammar", title: "Грамматика", description: "Времена, конструкции и правила построения предложений.", matches: /present|past|future|perfect|continuous|condition|modal|reported|question|negative|comparison|noun|quantifier|adjective|passive|gerund|infinitive|article|preposition|pronoun|verb|tense|sentence/i },
+  { id: "vocabulary", title: "Словарный запас", description: "Слова и выражения для повседневных ситуаций и общения.", matches: /vocabulary|word|family|food|drink|daily|travel|work|education|hobby|health|shopping|house|city|nature|technology/i },
+  { id: "communication", title: "Общение и основы", description: "Знакомство, вопросы, полезные фразы и практика общения.", matches: /getting-started|introduc|greeting|communication|speaking|writing|listening|reading|conversation|basic/i },
+];
+
+const getGroupId = (topicId: string, title: string) => {
+  const searchable = `${topicId} ${title}`;
+  return referenceGroups.find((group) => group.matches.test(searchable))?.id ?? "communication";
+};
+
 const ReferencePage = () => {
   const { levels, topics } = getLearningData();
   const [query, setQuery] = useState("");
-  const [selectedLevel, setSelectedLevel] = useState("all");
-
   const normalizedQuery = query.trim().toLocaleLowerCase();
+
   const filteredTopics = topics.filter((topic) => {
-    const levelMatches = selectedLevel === "all" || topic.levelId === selectedLevel;
     const reference = topicReference[topic.id];
-    const textMatches = !normalizedQuery ||
-      topic.title.toLocaleLowerCase().includes(normalizedQuery) ||
-      topic.description.toLocaleLowerCase().includes(normalizedQuery) ||
-      (reference?.introduction.toLocaleLowerCase().includes(normalizedQuery) ?? false);
-    return levelMatches && textMatches;
+    const searchable = [
+      topic.title,
+      topic.description,
+      reference?.introduction ?? "",
+      ...(reference?.sections.map((section) => section.title + " " + section.explanation) ?? []),
+    ].join(" ").toLocaleLowerCase();
+    return !normalizedQuery || searchable.includes(normalizedQuery);
   });
+
+  const groupedTopics = referenceGroups.map((group) => ({
+    ...group,
+    topics: filteredTopics.filter((topic) => getGroupId(topic.id, topic.title) === group.id),
+  })).filter((group) => group.topics.length > 0);
+
+  const getLevelCode = (levelId: string) => levels.find((level) => level.id === levelId)?.code ?? "EN";
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <span className={styles.eyebrow}>ENGLISHLY · STUDY GUIDE</span>
-        <h1>English reference</h1>
-        <p>Справочник по грамматике и лексике английского языка. Выбери уровень и открой тему: объяснения — на русском, примеры — на английском.</p>
+        <h1>Справочник английского</h1>
+        <p>Разбирай правила по темам, а не по уровням. Короткие объяснения на русском, примеры на английском и полезные заметки помогут быстро найти нужное.</p>
       </header>
-      <section className={styles.controls} aria-label="Поиск и фильтры">
+      <section className={styles.controls} aria-label="Поиск по справочнику">
         <label className={styles.searchLabel}>
-          <span>Найти тему</span>
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Например, Present Perfect" />
+          <span>Поиск по темам и объяснениям</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Например, Present Perfect или вопросы" />
         </label>
-        <div className={styles.filters} aria-label="Уровень">
-          <button type="button" className={selectedLevel === "all" ? styles.selected : ""} onClick={() => setSelectedLevel("all")}>Все</button>
-          {levels.map((level) => <button type="button" key={level.id} className={selectedLevel === level.id ? styles.selected : ""} onClick={() => setSelectedLevel(level.id)}>{level.code}</button>)}
-        </div>
+        <span className={styles.resultCount}>{filteredTopics.length} из {topics.length} тем</span>
       </section>
-      <div className={styles.resultLine}><span>{filteredTopics.length} тем в справочнике</span><span>A1 — C1</span></div>
-      <section className={styles.topicGrid}>
-        {filteredTopics.map((topic) => {
-          const level = levels.find((item) => item.id === topic.levelId);
-          const reference = topicReference[topic.id];
-          return (
-            <Link to={"/topic/" + topic.id} className={styles.topicCard} key={topic.id}>
-              <div className={styles.cardMeta}><span>{level?.code ?? "EN"}</span><span>{reference?.sections.length ?? 0} раздела</span></div>
-              <h2>{topic.title}</h2>
-              <p>{topic.description}</p>
-              <span className={styles.cardLink}>Открыть объяснение <span aria-hidden="true">→</span></span>
-            </Link>
-          );
-        })}
-      </section>
-      {filteredTopics.length === 0 && <div className={styles.empty}><h2>Ничего не найдено</h2><p>Попробуй изменить запрос или выбрать другой уровень.</p></div>}
+      {groupedTopics.length > 0 ? groupedTopics.map((group) => (
+        <section className={styles.group} key={group.id}>
+          <header className={styles.groupHeader}>
+            <div><span className={styles.groupEyebrow}>РАЗДЕЛ СПРАВОЧНИКА</span><h2>{group.title}</h2><p>{group.description}</p></div>
+            <span className={styles.groupCount}>{group.topics.length} тем</span>
+          </header>
+          <div className={styles.topicGrid}>
+            {group.topics.map((topic) => {
+              const reference = topicReference[topic.id];
+              return (
+                <Link to={"/topic/" + topic.id + "?source=reference"} className={styles.topicCard} key={topic.id}>
+                  <div className={styles.cardMeta}><span>{getLevelCode(topic.levelId)}</span><span>{reference?.sections.length ?? 0} блоков</span></div>
+                  <h3>{topic.title}</h3>
+                  <p>{topic.description}</p>
+                  <span className={styles.cardLink}>Читать объяснение <span aria-hidden="true">→</span></span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )) : (
+        <div className={styles.empty}><h2>Ничего не найдено</h2><p>Попробуй изменить поисковый запрос.</p></div>
+      )}
     </div>
   );
 };

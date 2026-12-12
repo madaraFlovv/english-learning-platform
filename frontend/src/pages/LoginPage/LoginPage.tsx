@@ -4,6 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../services/apiClient";
 import styles from "../AuthPage.module.css";
 
+const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -15,12 +17,20 @@ const LoginPage = () => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+    if (!isValidEmail(email)) {
+      setMessage("Введи корректный адрес электронной почты.");
+      return;
+    }
+    if (!password) {
+      setMessage("Введи пароль.");
+      return;
+    }
     setIsSubmitting(true);
     try {
-      await login({ email, password });
+      await login({ email: email.trim(), password });
       navigate("/", { replace: true });
     } catch (error) {
-      setMessage(error instanceof ApiError ? error.message : "Something went wrong. Please try again.");
+      setMessage(error instanceof ApiError ? error.message : "Не удалось войти. Попробуй ещё раз.");
     } finally {
       setIsSubmitting(false);
     }
@@ -43,7 +53,7 @@ const LoginPage = () => {
         <section className={styles["auth-card"]}>
           <h2 className={styles["auth-title"]}>Welcome back</h2>
           <p className={styles["auth-subtitle"]}>Войди в аккаунт, чтобы продолжить обучение.</p>
-          <form className={styles["auth-form"]} onSubmit={handleSubmit}>
+          <form className={styles["auth-form"]} onSubmit={handleSubmit} noValidate>
             <label className={styles["auth-field"]}>Email
               <input className={styles["auth-input"]} value={email} onChange={(event) => setEmail(event.target.value)} type="email" name="email" placeholder="you@example.com" autoComplete="email" maxLength={254} required />
             </label>

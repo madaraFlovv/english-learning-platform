@@ -1,5 +1,5 @@
 import styles from "./TopicPage.module.css";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getLevelById, getLessonsByTopic, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
@@ -8,12 +8,14 @@ import { topicReference } from "../../data/topicReference";
 const TopicPage = () => {
   const { progress } = useProgress();
   const { topicId } = useParams();
+  const location = useLocation();
+  const isReferenceMode = new URLSearchParams(location.search).get("source") === "reference";
   const topic = topicId ? getTopicById(topicId) : undefined;
 
   if (!topic) return <div className={styles["topic-page"]}><h1>Тема не найдена</h1><p>Такой темы нет в справочнике.</p><Link to="/reference">Открыть справочник</Link></div>;
 
   const level = getLevelById(topic.levelId);
-  if (level && !isLevelUnlocked(level.id, progress.highestVerifiedLevelId)) {
+  if (!isReferenceMode && level && !isLevelUnlocked(level.id, progress.highestVerifiedLevelId)) {
     return <div className={styles["topic-page"]}><h1>Уровень закрыт</h1><p>Пройди входной тест, чтобы открыть материалы уровня {level.code}.</p><Link to="/placement-test">Пройти тест</Link><Link to="/">Вернуться к маршруту</Link></div>;
   }
 
@@ -28,7 +30,7 @@ const TopicPage = () => {
       <Link to="/reference" className={styles["topic-back-link"]}><span aria-hidden="true">←</span> К справочнику</Link>
       <header className={styles["topic-header"]}>
         <div>
-          <span className={styles["section-eyebrow"]}>{level ? level.code + " · " + level.title : "ENGLISH REFERENCE"}</span>
+          <span className={styles["section-eyebrow"]}>{isReferenceMode ? "СПРАВОЧНИК" : level ? level.code + " · " + level.title : "ENGLISH REFERENCE"}</span>
           <h1>{topic.title}</h1>
           <p>{topic.description}</p>
         </div>

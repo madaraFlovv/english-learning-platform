@@ -18,12 +18,7 @@ import {
   type RegisterCredentials,
 } from "../services/authService";
 
-type AuthStatus =
-  | "loading"
-  | "authenticated"
-  | "unauthenticated"
-  | "error";
-
+type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "error";
 type AuthContextValue = {
   user: AuthUser | null;
   status: AuthStatus;
@@ -32,12 +27,8 @@ type AuthContextValue = {
   logout: () => Promise<void>;
   retryAuth: () => Promise<void>;
 };
-
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-type AuthProviderProps = {
-  children: ReactNode;
-};
+type AuthProviderProps = { children: ReactNode };
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -45,73 +36,53 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   useEffect(() => {
     let isActive = true;
-
     getCurrentUser()
       .then((response) => {
         if (!isActive) return;
-
         setUser(response.user);
         setStatus("authenticated");
       })
       .catch((error: unknown) => {
         if (!isActive) return;
-
         setUser(null);
-        setStatus(
-          error instanceof ApiError && error.status === 401
-            ? "unauthenticated"
-            : "error",
-        );
+        setStatus(error instanceof ApiError && error.status === 401 ? "unauthenticated" : "error");
       });
-
-    return () => {
-      isActive = false;
-    };
+    return () => { isActive = false; };
   }, []);
 
   const retryAuth = useCallback(async () => {
     setStatus("loading");
-
     try {
       const response = await getCurrentUser();
-
       setUser(response.user);
       setStatus("authenticated");
     } catch (error: unknown) {
       setUser(null);
-      setStatus(
-        error instanceof ApiError && error.status === 401
-          ? "unauthenticated"
-          : "error",
-      );
+      setStatus(error instanceof ApiError && error.status === 401 ? "unauthenticated" : "error");
     }
   }, []);
 
   const login = async (credentials: AuthCredentials) => {
     const response = await loginRequest(credentials);
-
     setUser(response.user);
     setStatus("authenticated");
   };
 
   const register = async (credentials: RegisterCredentials) => {
     const response = await registerRequest(credentials);
-
     setUser(response.user);
     setStatus("authenticated");
   };
 
   const logout = async () => {
-    await logoutRequest();
-
+    // Update local auth state first so protected pages disappear immediately.
     setUser(null);
     setStatus("unauthenticated");
+    await logoutRequest();
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, status, login, register, logout, retryAuth }}
-    >
+    <AuthContext.Provider value={{ user, status, login, register, logout, retryAuth }}>
       {children}
     </AuthContext.Provider>
   );
@@ -121,10 +92,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };
