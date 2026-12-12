@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { topicReference } from "../../data/topicReference";
 import { getLearningData } from "../../services/curriculumService";
@@ -27,7 +27,7 @@ const ReferencePage = () => {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
-  const filteredTopics = useMemo(() => topics.filter((topic) => {
+  const filteredTopics = topics.filter((topic) => {
     const reference = topicReference[topic.id];
     const searchable = [
       topic.title,
@@ -36,7 +36,7 @@ const ReferencePage = () => {
       ...(reference?.sections.map((section) => section.title + " " + section.explanation) ?? []),
     ].join(" ").toLocaleLowerCase();
     return !normalizedQuery || searchable.includes(normalizedQuery);
-  }), [normalizedQuery, topics]);
+  });
 
   const groupedTopics = referenceGroups.map((group) => ({
     ...group,
