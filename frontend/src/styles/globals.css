@@ -3,8 +3,9 @@
 :root{font-family:var(--font-family);color:var(--color-text-primary);background:var(--color-background);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}
 html{min-width:320px;min-height:100%;background:var(--color-background);scroll-behavior:smooth}
-body{min-width:320px;min-height:100vh;min-height:100svh;margin:0;background:var(--color-background);color:var(--color-text-primary);transition:background-color .22s ease,color .22s ease}
+body{min-width:320px;min-height:100vh;min-height:100svh;min-height:100dvh;margin:0;background:var(--color-background);color:var(--color-text-primary);transition:background-color .22s ease,color .22s ease}
 button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit}
-#root{min-height:100vh;min-height:100svh}
+#root{min-height:100vh;min-height:100svh;min-height:100dvh}
 ::selection{color:var(--color-text-primary);background:var(--color-primary-soft)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+html.theme-transition *,html.theme-transition *::before,html.theme-transition *::after{transition-property:background-color,border-color,color,box-shadow;transition-duration:220ms;transition-timing-function:ease}
