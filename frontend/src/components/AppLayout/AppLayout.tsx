@@ -30,7 +30,7 @@ const AppLayout = () => {
         </NavLink>
         <div className={styles.sidebarLabel}>ОБУЧЕНИЕ</div>
         <nav className={styles.navigation} aria-label="Основная навигация">
-          <NavLink to="/" end={({ isActive }) => navClass(isActive)} className={({ isActive }) => navClass(isActive)}>
+          <NavLink to="/" end className={({ isActive }) => navClass(isActive)}>
             <span className={styles.navigationIcon} aria-hidden="true">⌂</span><span>Маршрут</span>
           </NavLink>
           <NavLink to="/reference" className={({ isActive }) => navClass(isActive)}>
