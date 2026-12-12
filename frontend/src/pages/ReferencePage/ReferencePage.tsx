@@ -45,7 +45,7 @@ const ReferencePage = () => {
           const level = levels.find((item) => item.id === topic.levelId);
           const reference = topicReference[topic.id];
           return (
-            <Link to={\`/topic/\${topic.id}\`} className={styles.topicCard} key={topic.id}>
+            <Link to={"/topic/" + topic.id} className={styles.topicCard} key={topic.id}>
               <div className={styles.cardMeta}><span>{level?.code ?? "EN"}</span><span>{reference?.sections.length ?? 0} раздела</span></div>
               <h2>{topic.title}</h2>
               <p>{topic.description}</p>
