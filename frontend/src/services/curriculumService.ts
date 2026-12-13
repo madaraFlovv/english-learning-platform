@@ -1,5 +1,6 @@
 import { learningData } from "../data/learningData";
-import type { LearningData, Level, Lesson, Topic } from "../types/learning";
+import type { ExerciseQuestion, LearningData, Level, Lesson, Topic } from "../types/learning";
+import { getTopicAssessment } from "../data/topicAssessments";
 
 // Mock implementation of the curriculum data source.
 // Pages use this service instead of importing static data files directly.
