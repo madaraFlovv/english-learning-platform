@@ -27,7 +27,7 @@ export const registerCurriculumRoutes = async (app: FastifyInstance) => {
             ...lesson,
             content: lesson.content,
             exercises: lesson.exercises.map((exercise) => ({
-              ...((exercise.data && typeof exercise.data === "object") ? exercise.data as Record<string, unknown> : {}),
+              ...((exercise.data && typeof exercise.data === "object") ? exercise.data as unknown as Record<string, unknown> : {}),
               id: exercise.id,
               lessonId: exercise.lessonId,
               order: exercise.order,
