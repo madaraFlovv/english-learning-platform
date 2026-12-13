@@ -15,7 +15,7 @@ The API uses server-managed sessions. Raw random session tokens are sent only in
 - `PUT /users/me/progress/current-level` — updates the selected level only if it does not exceed the user's verified level.
 - `PUT /users/me/progress/lessons/:lessonId` — saves lesson completion and the best score.
 
-All routes require a valid session. Mutating routes validate the exact configured frontend Origin. The client never supplies a user ID; ownership is derived from the session.
+All routes require a valid session. Mutating routes validate the exact configured frontend Origin. The client never supplies a user ID; ownership is derived from the session. Lesson IDs are checked against the canonical curriculum. **Current limitation:** the backend validates the submitted score range but does not independently grade lesson answers yet; do not treat lesson scores as tamper-resistant.
 
 ## Placement — implemented in the current feature branch
 - `POST /placement-tests/attempts` — accepts answers for the fixed 20-question placement test. The server validates the complete answer set, calculates the score using its own answer key, stores the attempt and updates the highest verified level without lowering a previously verified level. Submissions are rate-limited.
