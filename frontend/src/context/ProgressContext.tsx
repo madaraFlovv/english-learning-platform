@@ -1,44 +1,127 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
-import { completeLessonProgress, getProgress, recordVerifiedLevelProgress, selectCurrentLevelProgress } from "../services/progressService";
+import {
+  completeLessonProgress,
+  fetchProgress,
+  getProgress,
+  recordVerifiedLevelProgress,
+  saveCurrentLevel,
+  saveLessonProgress,
+  selectCurrentLevelProgress,
+} from "../services/progressService";
 import type { UserProgress } from "../types/learning";
 
 type ProgressContextValue = {
   progress: UserProgress;
-  completeLesson: (lessonId: string, score: number) => void;
-  setCurrentLevel: (levelId: string) => void;
+  isProgressLoading: boolean;
+  progressError: string | null;
+  completeLesson: (lessonId: string, score: number) => Promise<void>;
+  setCurrentLevel: (levelId: string) => Promise<void>;
   recordVerifiedLevel: (levelId: string) => void;
+  refreshProgress: () => Promise<void>;
 };
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 type ProgressProviderProps = { children: ReactNode };
 type ProgressState = { userId: string; progress: UserProgress };
 
 export const ProgressProvider = ({ children }: ProgressProviderProps) => {
-  const { user } = useAuth();
+  const { user, status } = useAuth();
   const userId = user?.id ?? "";
   const [state, setState] = useState<ProgressState>(() => ({
     userId,
     progress: getProgress(userId),
   }));
+  const [isProgressLoading, setIsProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
 
-  // The key prevents progress from one signed-in account appearing in another account.
   const progress = state.userId === userId ? state.progress : getProgress(userId);
-  const updateProgress = (updater: (current: UserProgress) => UserProgress) => {
-    setState({ userId, progress: updater(progress) });
+
+  const refreshProgress = async () => {
+    if (!userId) return;
+    setIsProgressLoading(true);
+    setProgressError(null);
+    try {
+      const savedProgress = await fetchProgress(userId);
+      setState({ userId, progress: savedProgress });
+    } catch {
+      setProgressError("Не удалось загрузить сохранённый прогресс. Проверь подключение и обнови страницу.");
+    } finally {
+      setIsProgressLoading(false);
+    }
   };
 
-  const setCurrentLevel = (levelId: string) => {
-    updateProgress((current) => selectCurrentLevelProgress(current, levelId));
+  useEffect(() => {
+    if (status === "authenticated" && userId) {
+      void refreshProgress();
+    } else if (status === "unauthenticated") {
+      setState({ userId: "", progress: getProgress("") });
+      setProgressError(null);
+    }
+  }, [status, userId]);
+
+  const setCurrentLevel = async (levelId: string) => {
+    const next = selectCurrentLevelProgress(progress, levelId);
+    if (next.currentLevelId === progress.currentLevelId) return;
+    setState({ userId, progress: next });
+    try {
+      await saveCurrentLevel(levelId);
+    } catch {
+      setState({ userId, progress });
+      setProgressError("Не удалось сохранить выбранный уровень.");
+    }
   };
+
   const recordVerifiedLevel = (levelId: string) => {
-    updateProgress((current) => recordVerifiedLevelProgress(current, levelId));
+    setState((current) => ({
+      userId,
+      progress: recordVerifiedLevelProgress(
+        current.userId === userId ? current.progress : getProgress(userId),
+        levelId,
+      ),
+    }));
   };
-  const completeLesson = (lessonId: string, score: number) => {
-    updateProgress((current) => completeLessonProgress(current, lessonId, score));
+
+  const completeLesson = async (lessonId: string, score: number) => {
+    const previous = progress;
+    const optimistic = completeLessonProgress(previous, lessonId, score);
+    setState({ userId, progress: optimistic });
+    try {
+      const response = await saveLessonProgress(lessonId, score);
+      setState((current) => {
+        if (current.userId !== userId) return current;
+        const saved = response.lessonProgress;
+        const lessonProgress = current.progress.lessonProgress.map((item) =>
+          item.lessonId === lessonId ? { ...item, ...saved } : item,
+        );
+        if (!lessonProgress.some((item) => item.lessonId === lessonId)) {
+          lessonProgress.push(saved);
+        }
+        return {
+          userId,
+          progress: {
+            ...current.progress,
+            lessonProgress,
+            completedLessonsCount: lessonProgress.filter((item) => item.status === "completed").length,
+          },
+        };
+      });
+    } catch {
+      setState({ userId, progress: previous });
+      setProgressError("Не удалось сохранить результат урока. Попробуй завершить его ещё раз.");
+      throw new Error("Progress could not be saved.");
+    }
   };
 
   return (
-    <ProgressContext.Provider value={{ progress, completeLesson, setCurrentLevel, recordVerifiedLevel }}>
+    <ProgressContext.Provider value={{
+      progress,
+      isProgressLoading,
+      progressError,
+      completeLesson,
+      setCurrentLevel,
+      recordVerifiedLevel,
+      refreshProgress,
+    }}>
       {children}
     </ProgressContext.Provider>
   );
