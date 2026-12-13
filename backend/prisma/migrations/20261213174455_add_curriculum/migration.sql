@@ -13,8 +13,6 @@ CREATE TABLE "CurriculumTopic" (
   "title" TEXT NOT NULL,
   "description" TEXT NOT NULL,
   "order" INTEGER NOT NULL,
-  "reference" JSONB,
-  "assessment" JSONB,
   CONSTRAINT "CurriculumTopic_pkey" PRIMARY KEY ("id")
 );
 CREATE TABLE "CurriculumLesson" (
