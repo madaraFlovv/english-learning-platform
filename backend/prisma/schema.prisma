@@ -109,6 +109,8 @@ model CurriculumTopic {
   title       String
   description String
   order       Int
+  reference   Json?
+  assessment  Json?
   level       CurriculumLevel   @relation(fields: [levelId], references: [id], onDelete: Cascade)
   lessons     CurriculumLesson[]
 
