@@ -65,7 +65,18 @@ const TopicPage = () => {
         </section>
       ) : <section className={styles.referenceIntro}><p>Материал по этой теме готовится. Ниже доступны уроки раздела.</p></section>}
 
-      {getTopicAssessment(topic.id) && (\n        <section className={styles.topicOverview}>\n          <div className={styles["topic-overview-heading"]}>\n            <div><span className={styles["section-eyebrow"]}>ПРОВЕРЬ СЕБЯ</span><h2>Тест по теме</h2></div>\n            <span className={styles["topic-overview-percentage"]}>{getTopicAssessment(topic.id)?.questions.length} вопроса</span>\n          </div>\n          <p>Проверь, насколько хорошо ты понял материал. Для успешного результата нужно набрать не менее 75%.</p>\n          <Link to={"/topic/" + topic.id + "/test"} className={styles["topic-lesson-arrow"]}>Пройти тест →</Link>\n        </section>\n      )}\n\n      <section className={styles.topicOverview}>
+      {getTopicAssessment(topic.id) && (
+        <section className={styles.topicOverview}>
+          <div className={styles["topic-overview-heading"]}>
+            <div><span className={styles["section-eyebrow"]}>ПРОВЕРЬ СЕБЯ</span><h2>Тест по теме</h2></div>
+            <span className={styles["topic-overview-percentage"]}>{getTopicAssessment(topic.id)?.questions.length} вопроса</span>
+          </div>
+          <p>Проверь, насколько хорошо ты понял материал. Для успешного результата нужно набрать не менее 75%.</p>
+          <Link to={"/topic/" + topic.id + "/test"} className={styles["topic-lesson-arrow"]}>Пройти тест →</Link>
+        </section>
+      )}
+
+      <section className={styles.topicOverview}>
         <div className={styles["topic-overview-heading"]}>
           <div><span className={styles["section-eyebrow"]}>ТВОЙ ПРОГРЕСС</span><h2>Прогресс по теме</h2></div>
           <span className={styles["topic-overview-percentage"]}>{topicProgress}%</span>
