@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { getExercisesByLesson, getLevelById, getLessonById, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
+import { ApiError } from "../../services/apiClient";
 
 import styles from "./ExercisePage.module.css";
 
@@ -168,8 +169,16 @@ const ExercisePageContent = () => {
       try {
         await completeLesson(lesson.id, finalScore);
         setIsFinished(true);
-      } catch {
-        setSaveError("Не удалось сохранить результат. Проверь подключение и попробуй ещё раз.");
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 0) {
+          setSaveError("Не удаётся связаться с backend. Проверь, что сервер запущен на localhost:3000 и база данных доступна.");
+        } else if (error instanceof ApiError && error.status === 401) {
+          setSaveError("Сессия истекла. Войди в аккаунт и попробуй завершить упражнение ещё раз.");
+        } else if (error instanceof ApiError) {
+          setSaveError(error.message);
+        } else {
+          setSaveError("Не удалось сохранить результат. Попробуй ещё раз.");
+        }
       } finally {
         setIsSavingResult(false);
       }
