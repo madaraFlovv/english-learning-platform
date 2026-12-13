@@ -47,10 +47,19 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
       where: { userId },
       create: { userId },
       update: {},
-      include: { lessonProgress: { orderBy: { updatedAt: "desc" } } },
+    });
+    const lessonProgress = await prisma.lessonProgress.findMany({
+      where: { userId },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        lessonId: true,
+        status: true,
+        bestScore: true,
+        completedAt: true,
+      },
     });
 
-    return { progress: serializeProgress(progress) };
+    return { progress: serializeProgress({ ...progress, lessonProgress }) };
   });
 
   app.put("/api/v1/users/me/progress/current-level", { preHandler: requireTrustedOrigin }, async (request, reply) => {
