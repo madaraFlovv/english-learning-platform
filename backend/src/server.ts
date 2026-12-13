@@ -10,6 +10,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerPlacementRoutes } from "./routes/placement.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
+import { registerTopicAssessmentRoutes } from "./routes/topicAssessments.js";
 
 const buildServer = async () => {
   const app = Fastify({
@@ -35,6 +36,7 @@ const buildServer = async () => {
   await registerProgressRoutes(app);
   await registerPlacementRoutes(app);
   await registerCurriculumRoutes(app);
+  await registerTopicAssessmentRoutes(app);
 
   app.setErrorHandler((error, request, reply) => {
     request.log.error(error);

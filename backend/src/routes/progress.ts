@@ -36,6 +36,7 @@ const serializeProgress = (progress: {
   highestVerifiedLevelId: string | null;
   streakDays: number;
   coins: number;
+  lastActivityDate: Date | null;
   lessonProgress: {
     lessonId: string;
     status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
@@ -47,6 +48,7 @@ const serializeProgress = (progress: {
   highestVerifiedLevelId: progress.highestVerifiedLevelId,
   streakDays: progress.streakDays,
   coins: progress.coins,
+  lastActivityDate: progress.lastActivityDate?.toISOString().slice(0, 10) ?? null,
   completedLessonsCount: progress.lessonProgress.filter((item) => item.status === "COMPLETED").length,
   lessonProgress: progress.lessonProgress.map((item) => ({
     lessonId: item.lessonId,
@@ -116,6 +118,20 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
       where: { userId_lessonId: { userId, lessonId } },
       select: { bestScore: true },
     });
+    const today = new Date();
+    const activityDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    const userProgress = await prisma.userProgress.upsert({
+      where: { userId }, create: { userId, streakDays: 1, lastActivityDate: activityDate }, update: {},
+      select: { streakDays: true, lastActivityDate: true },
+    });
+    const previousDate = userProgress.lastActivityDate;
+    const previousDay = previousDate ? new Date(previousDate).getTime() : 0;
+    const dayDifference = previousDay ? Math.round((activityDate.getTime() - previousDay) / 86400000) : 0;
+    if (!previousDate || dayDifference > 1) {
+      await prisma.userProgress.update({ where: { userId }, data: { streakDays: 1, lastActivityDate: activityDate } });
+    } else if (dayDifference === 1) {
+      await prisma.userProgress.update({ where: { userId }, data: { streakDays: { increment: 1 }, lastActivityDate: activityDate } });
+    }
     const best = await prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       create: {

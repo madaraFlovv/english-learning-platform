@@ -7,137 +7,120 @@ datasource db {
   provider = "postgresql"
 }
 
-enum CEFRLevel {
-  A1
-  A2
-  B1
-  B2
-  C1
-}
-
-enum LessonStatus {
-  NOT_STARTED
-  IN_PROGRESS
-  COMPLETED
-}
+enum CEFRLevel { A1 A2 B1 B2 C1 }
+enum LessonStatus { NOT_STARTED IN_PROGRESS COMPLETED }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  name         String
-  email        String   @unique
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  email String @unique
   passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  progress          UserProgress?
-  sessions          Session[]
-  lessonProgress    LessonProgress[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  progress UserProgress?
+  sessions Session[]
+  lessonProgress LessonProgress[]
   placementAttempts PlacementAttempt[]
+  topicAssessmentAttempts TopicAssessmentAttempt[]
 }
-
 model Session {
-  id        String   @id @default(uuid()) @db.Uuid
-  tokenHash String   @unique
-  userId    String   @db.Uuid
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique
+  userId String @db.Uuid
   expiresAt DateTime
   createdAt DateTime @default(now())
-
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@index([userId])
   @@index([expiresAt])
 }
-
 model UserProgress {
-  id                    String   @id @default(uuid()) @db.Uuid
-  userId                String   @unique @db.Uuid
-  currentLevelId        String   @default("a1")
+  id String @id @default(uuid()) @db.Uuid
+  userId String @unique @db.Uuid
+  currentLevelId String @default("a1")
   highestVerifiedLevelId String?
-  streakDays            Int      @default(0)
-  coins                 Int      @default(0)
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-
+  streakDays Int @default(0)
+  lastActivityDate DateTime? @db.Date
+  coins Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-
 model LessonProgress {
-  id          String       @id @default(uuid()) @db.Uuid
-  userId      String       @db.Uuid
-  lessonId    String
-  status      LessonStatus @default(NOT_STARTED)
-  bestScore   Int          @default(0)
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  lessonId String
+  status LessonStatus @default(NOT_STARTED)
+  bestScore Int @default(0)
   completedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@unique([userId, lessonId])
   @@index([userId, status])
 }
-
 model PlacementAttempt {
-  id              String    @id @default(uuid()) @db.Uuid
-  userId          String    @db.Uuid
-  level           CEFRLevel
-  correctAnswers  Int
-  totalQuestions  Int
-  answers         Json
-  levelResults    Json
-  createdAt       DateTime  @default(now())
-
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  level CEFRLevel
+  correctAnswers Int
+  totalQuestions Int
+  answers Json
+  levelResults Json
+  createdAt DateTime @default(now())
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@index([userId, createdAt])
 }
-
+model TopicAssessmentAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  topicId String
+  correctAnswers Int
+  totalQuestions Int
+  score Int
+  passed Boolean
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, topicId, createdAt])
+}
 model CurriculumLevel {
-  id          String           @id
-  code        CEFRLevel        @unique
-  title       String
+  id String @id
+  code CEFRLevel @unique
+  title String
   description String
-  order       Int
-  topics      CurriculumTopic[]
-
+  order Int
+  topics CurriculumTopic[]
   @@index([order])
 }
-
 model CurriculumTopic {
-  id          String            @id
-  levelId     String
-  title       String
+  id String @id
+  levelId String
+  title String
   description String
-  order       Int
-  reference   Json?
-  assessment  Json?
-  level       CurriculumLevel   @relation(fields: [levelId], references: [id], onDelete: Cascade)
-  lessons     CurriculumLesson[]
-
+  order Int
+  reference Json?
+  assessment Json?
+  level CurriculumLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  lessons CurriculumLesson[]
   @@index([levelId, order])
 }
-
 model CurriculumLesson {
-  id               String                @id
-  topicId          String
-  title            String
-  description      String
-  order            Int
+  id String @id
+  topicId String
+  title String
+  description String
+  order Int
   estimatedMinutes Int
-  content          Json
-  topic            CurriculumTopic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
-  exercises        CurriculumExercise[]
-
+  content Json
+  topic CurriculumTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  exercises CurriculumExercise[]
   @@index([topicId, order])
 }
-
 model CurriculumExercise {
-  id       String           @id
+  id String @id
   lessonId String
-  order    Int
-  type     String
-  data     Json
-  lesson   CurriculumLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-
+  order Int
+  type String
+  data Json
+  lesson CurriculumLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   @@index([lessonId, order])
 }
