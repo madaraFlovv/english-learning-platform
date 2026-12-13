@@ -4,6 +4,9 @@ import { config } from "dotenv";
 import { learningData } from "../../frontend/src/data/learningData.ts";
 import { lessonContent } from "../../frontend/src/data/exercises/lessons/lessonContent.ts";
 import { topicReference } from "../../frontend/src/data/topicReference.ts";
+import { topicAssessments } from "../../frontend/src/data/topicAssessments.ts";
+
+const asJson = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 config();
 const databaseUrl = process.env.DATABASE_URL;
@@ -35,10 +38,16 @@ const main = async () => {
       });
     }
     for (const topic of learningData.topics) {
+      const reference = topicReference[topic.id];
+      const assessment = topicAssessments.find((item) => item.topicId === topic.id);
+      const optionalContent = {
+        ...(reference ? { reference: asJson(reference) } : {}),
+        ...(assessment ? { assessment: asJson(assessment) } : {}),
+      };
       await tx.curriculumTopic.upsert({
         where: { id: topic.id },
-        update: { levelId: topic.levelId, title: topic.title, description: topic.description, order: topic.order },
-        create: topic,
+        update: { levelId: topic.levelId, title: topic.title, description: topic.description, order: topic.order, ...optionalContent },
+        create: { ...topic, ...optionalContent },
       });
     }
     for (const lesson of learningData.lessons) {
