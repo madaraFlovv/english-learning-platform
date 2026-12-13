@@ -1,8 +1,39 @@
+import { apiRequest } from "./apiClient";
 import { createInitialProgress } from "../data/mockProgress";
 import { getLevels } from "./curriculumService";
 import type { LessonProgress, UserProgress } from "../types/learning";
 
+type ProgressResponse = {
+  progress: Omit<UserProgress, "userId"> & {
+    lessonProgress: (Omit<LessonProgress, "status"> & { status: string })[];
+  };
+};
+
 export const getProgress = (userId: string): UserProgress => createInitialProgress(userId);
+
+export const fetchProgress = async (userId: string): Promise<UserProgress> => {
+  const response = await apiRequest<ProgressResponse>("/users/me/progress");
+  return {
+    userId,
+    ...response.progress,
+    lessonProgress: response.progress.lessonProgress.map((item) => ({
+      ...item,
+      status: item.status as LessonProgress["status"],
+    })),
+  };
+};
+
+export const saveLessonProgress = (lessonId: string, score: number) =>
+  apiRequest<{ lessonProgress: LessonProgress }>(
+    "/users/me/progress/lessons/" + encodeURIComponent(lessonId),
+    { method: "PUT", body: JSON.stringify({ score }) },
+  );
+
+export const saveCurrentLevel = (levelId: string) =>
+  apiRequest<{ currentLevelId: string }>("/users/me/progress/current-level", {
+    method: "PUT",
+    body: JSON.stringify({ levelId }),
+  });
 
 export const selectCurrentLevelProgress = (currentProgress: UserProgress, levelId: string): UserProgress => {
   const levels = getLevels();
