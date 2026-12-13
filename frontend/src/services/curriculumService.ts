@@ -64,25 +64,8 @@ export const getLessonsByTopic = (topicId: string): Lesson[] =>
     .filter((lesson) => lesson.topicId === topicId)
     .sort((first, second) => first.order - second.order);
 
-export const getExercisesByLesson = (lessonId: string): ExerciseQuestion[] => {
-  const existingExercises = learningData.exercises
+export const getExercisesByLesson = (lessonId: string): ExerciseQuestion[] =>
+  learningData.exercises
     .filter((exercise) => exercise.lessonId === lessonId)
     .sort((first, second) => first.order - second.order);
-  if (existingExercises.length > 0) return existingExercises;
 
-  const lesson = getLessonById(lessonId);
-  if (!lesson) return [];
-  const assessment = getTopicAssessment(lesson.topicId);
-  if (!assessment) return [];
-
-  return assessment.questions.map((question, index) => ({
-    id: question.id + "-" + lessonId,
-    lessonId,
-    order: index + 1,
-    type: "multiple-choice" as const,
-    question: question.question,
-    options: [...question.options],
-    correctAnswer: question.correctAnswer,
-    explanation: question.explanation,
-  }));
-};

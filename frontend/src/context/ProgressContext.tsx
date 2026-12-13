@@ -105,7 +105,7 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
     } catch {
       setState({ userId, progress: previous });
       setProgressError("Не удалось сохранить результат урока. Попробуй завершить его ещё раз.");
-      throw new Error("Progress could not be saved.");
+      throw error;
     }
   };
 
