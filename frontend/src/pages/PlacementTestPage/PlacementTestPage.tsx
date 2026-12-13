@@ -41,9 +41,17 @@ const PlacementTestPage = () => {
     if (!selectedAnswer.trim()) return;
 
     if (currentIndex === placementQuestions.length - 1) {
-      const testResult = evaluatePlacementTest(placementQuestions, answers);
-      recordVerifiedLevel(testResult.levelId);
-      setResult(testResult);
+      setIsSubmitting(true);
+      setSubmitError(null);
+      try {
+        const testResult = await submitPlacementAttempt(answers);
+        recordVerifiedLevel(testResult.levelId);
+        setResult(testResult);
+      } catch {
+        setSubmitError("Не удалось сохранить результат теста. Проверь подключение и попробуй ещё раз.");
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
@@ -142,8 +150,9 @@ const PlacementTestPage = () => {
 
         <div className={styles["question-footer"]}>
           <span>Take your time. You can review your result at the end.</span>
-          <button type="button" className={styles["placement-button"]} onClick={handleNext} disabled={!selectedAnswer.trim()}>
-            {currentIndex === placementQuestions.length - 1 ? "Finish test" : "Next question"}
+          {submitError && <p role="alert">{submitError}</p>}
+          <button type="button" className={styles["placement-button"]} onClick={handleNext} disabled={!selectedAnswer.trim() || isSubmitting}>
+            {isSubmitting ? "Saving result..." : currentIndex === placementQuestions.length - 1 ? "Finish test" : "Next question"}
             <span>→</span>
           </button>
         </div>
