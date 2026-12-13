@@ -44,6 +44,7 @@ Englishly uses a React + TypeScript frontend, a Fastify backend and PostgreSQL o
 - Streak calculation is not implemented.
 - The AI tutor is a future feature and is not connected to an AI provider.
 - Production deployment and end-to-end verification of the new progress and placement endpoints remain outstanding.
+- Lesson score values are range-validated by the backend but are still calculated by the frontend. A future release should move exercise answer checking to the server before treating scores as tamper-resistant.
 
 ## Architecture decisions
 - Curriculum content remains version-controlled frontend data for the MVP.
