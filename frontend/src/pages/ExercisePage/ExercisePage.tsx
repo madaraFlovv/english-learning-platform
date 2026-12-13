@@ -23,7 +23,9 @@ const ExercisePageContent = () => {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
-  const [isFinished, setIsFinished] = useState(false);\n  const [isSavingResult, setIsSavingResult] = useState(false);\n  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isFinished, setIsFinished] = useState(false);
+  const [isSavingResult, setIsSavingResult] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   if (!lesson) {
     return (
@@ -279,7 +281,8 @@ const ExercisePageContent = () => {
             </div>
           )}
 
-          {saveError && <p role="alert">{saveError}</p>}\n          <div className={styles["exercise-actions"]}>
+          {saveError && <p role="alert">{saveError}</p>}
+          <div className={styles["exercise-actions"]}>
             {!isAnswered ? (
               <button
                 className={styles["exercise-primary-button"]}
