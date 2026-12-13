@@ -1,70 +1,100 @@
-import { learningData } from "../data/learningData";
-import type { ExerciseQuestion, LearningData, LessonContentBlock, Level, Lesson, Topic } from "../types/learning";
-import { lessonContent } from "../data/exercises/lessons/lessonContent";
-import { topicReference } from "../data/topicReference";
+import { apiRequest } from "./apiClient";
+import type {
+  ExerciseQuestion,
+  LearningData,
+  Lesson,
+  LessonContentBlock,
+  Level,
+  Topic,
+} from "../types/learning";
 
-export const getLearningData = (): LearningData => learningData;
-export const getLevels = (): Level[] => learningData.levels;
+type CurriculumExercise = ExerciseQuestion;
+type CurriculumLesson = Lesson & { exercises: CurriculumExercise[] };
+type CurriculumTopic = Topic & { lessons: CurriculumLesson[] };
+type CurriculumLevel = Level & { topics: CurriculumTopic[] };
+type CurriculumResponse = { levels: CurriculumLevel[] };
 
-export const getLevelById = (levelId: string): Level | undefined =>
-  learningData.levels.find((level) => level.id === levelId);
-
-export const getTopicById = (topicId: string): Topic | undefined =>
-  learningData.topics.find((topic) => topic.id === topicId);
-
-export const getLessonById = (lessonId: string): Lesson | undefined =>
-  learningData.lessons.find((lesson) => lesson.id === lessonId);
-
-
-export const getLessonContent = (lessonId: string): LessonContentBlock[] => {
-  const lesson = getLessonById(lessonId);
-  if (!lesson) return [];
-
-  const authoredContent = lessonContent[lessonId];
-  if (authoredContent?.length) return authoredContent;
-
-  const reference = topicReference[lesson.topicId];
-  if (!reference) {
-    return [
-      { type: "heading", text: lesson.title },
-      { type: "paragraph", text: lesson.description },
-    ];
-  }
-
-  const sectionIndex = Math.min(Math.max(lesson.order - 1, 0), reference.sections.length - 1);
-  const section = reference.sections[sectionIndex];
-  if (!section) {
-    return [
-      { type: "heading", text: lesson.title },
-      { type: "paragraph", text: reference.introduction },
-    ];
-  }
-
-  return [
-    { type: "heading", text: lesson.title },
-    { type: "paragraph", text: reference.introduction },
-    { type: "rule", title: section.title, description: section.explanation },
-    ...section.examples.map((example) => ({
-      type: "example" as const,
-      english: example.english,
-      translation: example.russian,
-      note: example.note,
-    })),
-  ];
+const EMPTY_CURRICULUM: LearningData = {
+  levels: [],
+  topics: [],
+  lessons: [],
+  exercises: [],
 };
 
+let curriculum: LearningData | null = null;
+let loading: Promise<LearningData> | null = null;
+
+export const initializeCurriculum = async (): Promise<LearningData> => {
+  if (curriculum) return curriculum;
+  if (loading) return loading;
+
+  loading = apiRequest<CurriculumResponse>("/curriculum")
+    .then(({ levels }) => {
+      if (!Array.isArray(levels) || levels.length === 0) {
+        throw new Error("The curriculum API returned no learning levels.");
+      }
+
+      const topics: Topic[] = [];
+      const lessons: Lesson[] = [];
+      const exercises: ExerciseQuestion[] = [];
+
+      for (const level of levels) {
+        for (const topic of level.topics ?? []) {
+          const { lessons: topicLessons = [], ...topicData } = topic;
+          topics.push(topicData);
+
+          for (const lesson of topicLessons) {
+            const { exercises: lessonExercises = [], ...lessonData } = lesson;
+            lessons.push({
+              ...lessonData,
+              content: Array.isArray(lessonData.content)
+                ? lessonData.content as LessonContentBlock[]
+                : [],
+            });
+            exercises.push(...lessonExercises);
+          }
+        }
+      }
+
+      curriculum = { levels: levels.map(({ topics: _topics, ...level }) => level), topics, lessons, exercises };
+      return curriculum;
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
+
+  return loading;
+};
+
+export const isCurriculumLoaded = (): boolean => curriculum !== null;
+
+export const getLearningData = (): LearningData => curriculum ?? EMPTY_CURRICULUM;
+export const getLevels = (): Level[] => getLearningData().levels;
+
+export const getLevelById = (levelId: string): Level | undefined =>
+  getLearningData().levels.find((level) => level.id === levelId);
+
+export const getTopicById = (topicId: string): Topic | undefined =>
+  getLearningData().topics.find((topic) => topic.id === topicId);
+
+export const getLessonById = (lessonId: string): Lesson | undefined =>
+  getLearningData().lessons.find((lesson) => lesson.id === lessonId);
+
+export const getLessonContent = (lessonId: string): LessonContentBlock[] =>
+  getLessonById(lessonId)?.content ?? [];
+
 export const getTopicsByLevel = (levelId: string): Topic[] =>
-  learningData.topics
+  getLearningData().topics
     .filter((topic) => topic.levelId === levelId)
     .sort((first, second) => first.order - second.order);
 
 export const getLessonsByTopic = (topicId: string): Lesson[] =>
-  learningData.lessons
+  getLearningData().lessons
     .filter((lesson) => lesson.topicId === topicId)
     .sort((first, second) => first.order - second.order);
 
 export const getExercisesByLesson = (lessonId: string): ExerciseQuestion[] =>
-  learningData.exercises
+  getLearningData().exercises
     .filter((exercise) => exercise.lessonId === lessonId)
     .sort((first, second) => first.order - second.order);
-
