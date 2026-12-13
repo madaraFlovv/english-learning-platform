@@ -12,7 +12,9 @@ const PlacementTestPage = () => {
   const { recordVerifiedLevel } = useProgress();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<PlacementTestResult | null>(null);\n  const [isSubmitting, setIsSubmitting] = useState(false);\n  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [result, setResult] = useState<PlacementTestResult | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const currentQuestion = placementQuestions[currentIndex];
 
