@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { placementQuestions } from "../../data/placementQuestions";
-import { evaluatePlacementTest } from "../../services/placementService";
+import { submitPlacementAttempt } from "../../services/placementService";
 import { useProgress } from "../../context/ProgressContext";
 import type { PlacementTestResult } from "../../types/placement";
 
@@ -12,7 +12,7 @@ const PlacementTestPage = () => {
   const { recordVerifiedLevel } = useProgress();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<PlacementTestResult | null>(null);
+  const [result, setResult] = useState<PlacementTestResult | null>(null);\n  const [isSubmitting, setIsSubmitting] = useState(false);\n  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const currentQuestion = placementQuestions[currentIndex];
 
@@ -35,7 +35,7 @@ const PlacementTestPage = () => {
     }));
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!selectedAnswer.trim()) return;
 
     if (currentIndex === placementQuestions.length - 1) {
