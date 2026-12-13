@@ -28,7 +28,7 @@ const TopicPage = () => {
 
   return (
     <div className={styles["topic-page"]}>
-      <Link to="/reference" className={styles["topic-back-link"]}><span aria-hidden="true">←</span> К справочнику</Link>
+      <Link to={isReferenceMode ? "/reference" : "/"} className={styles["topic-back-link"]}><span aria-hidden="true">←</span> {isReferenceMode ? "К справочнику" : "К маршруту"}</Link>
       <header className={styles["topic-header"]}>
         <div>
           <span className={styles["section-eyebrow"]}>{isReferenceMode ? "СПРАВОЧНИК" : level ? level.code + " · " + level.title : "ENGLISH REFERENCE"}</span>
@@ -95,7 +95,7 @@ const TopicPage = () => {
               const statusClass = [styles["topic-lesson-status"], styles[status + "-label"]].filter(Boolean).join(" ");
               const statusLabel = status === "completed" ? "Завершено" : status === "in-progress" ? "В процессе" : "Не начато";
               return (
-                <Link key={lesson.id} to={"/lesson/" + lesson.id} className={cardClass}>
+                <Link key={lesson.id} to={"/lesson/" + lesson.id + (isReferenceMode ? "?source=reference" : "")} className={cardClass}>
                   <div className={styles["topic-lesson-number"]}>{String(index + 1).padStart(2, "0")}</div>
                   <div className={styles["topic-lesson-content"]}>
                     <div className={styles["topic-lesson-title-row"]}><h3>{lesson.title}</h3><span className={statusClass}>{statusLabel}</span></div>

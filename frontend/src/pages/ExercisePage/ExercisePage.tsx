@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import { getExercisesByLesson, getLevelById, getLessonById, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
@@ -14,6 +14,8 @@ const normalizeAnswer = (answer: string) => {
 
 const ExercisePageContent = () => {
   const { lessonId } = useParams();
+  const location = useLocation();
+  const sourceSuffix = new URLSearchParams(location.search).get("source") === "reference" ? "?source=reference" : "";
   const { completeLesson, progress: userProgress } = useProgress();
 
   const lesson = lessonId ? getLessonById(lessonId) : undefined;
@@ -69,7 +71,7 @@ const ExercisePageContent = () => {
   if (questions.length === 0) {
     return (
       <div className={styles["exercise-page"]}>
-        <Link to={`/lesson/${lesson.id}`} className={styles["exercise-back-link"]}>
+        <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-back-link"]}>
           ← Back to lesson
         </Link>
 
@@ -81,7 +83,7 @@ const ExercisePageContent = () => {
             later.
           </p>
 
-          <Link to={`/lesson/${lesson.id}`} className={styles["exercise-primary-button"]}>
+          <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-primary-button"]}>
             Back to lesson
             <span>→</span>
           </Link>
@@ -130,7 +132,7 @@ const ExercisePageContent = () => {
       <div className={styles["exercise-result"]}>
         <h1>Something went wrong</h1>
         <p>We couldn't load this question.</p>
-        <Link to={`/lesson/${lesson.id}`} className={styles["exercise-primary-button"]}>
+        <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-primary-button"]}>
           Back to lesson
           <span>→</span>
         </Link>
@@ -192,7 +194,7 @@ const ExercisePageContent = () => {
 
   return (
     <div className={styles["exercise-page"]}>
-      <Link to={`/lesson/${lesson.id}`} className={styles["exercise-back-link"]}>
+      <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-back-link"]}>
         ← Back to lesson
       </Link>
 
