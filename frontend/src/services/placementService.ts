@@ -86,3 +86,23 @@ export const evaluatePlacementTest = (
     levelResults,
   };
 };
+
+
+export const submitPlacementAttempt = async (
+  answers: Record<string, string>,
+): Promise<PlacementTestResult> => {
+  const { apiRequest } = await import("./apiClient");
+  const response = await apiRequest<{
+    attempt: {
+      level: CEFRLevelCode;
+      levelId: string;
+      correctAnswers: number;
+      totalQuestions: number;
+      levelResults: PlacementLevelResult[];
+    };
+  }>("/placement-tests/attempts", {
+    method: "POST",
+    body: JSON.stringify({ answers }),
+  });
+  return response.attempt;
+};
