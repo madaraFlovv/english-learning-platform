@@ -12,12 +12,20 @@ export type Level = {
   order: number;
 };
 
+export type TopicReferenceExample = { english: string; russian: string; note?: string };
+export type TopicReferenceSection = { title: string; explanation: string; examples: TopicReferenceExample[]; tip?: string };
+export type TopicReference = { introduction: string; sections: TopicReferenceSection[] };
+export type TopicAssessmentQuestion = { id: string; question: string; options: [string, string, string, string]; correctAnswer: string; explanation: string };
+export type TopicAssessment = { topicId: string; questions: TopicAssessmentQuestion[] };
+
 export type Topic = {
   id: string;
   levelId: string;
   title: string;
   description: string;
   order: number;
+  reference?: TopicReference | null;
+  assessment?: TopicAssessment | null;
 };
 
 /* ==========================================
