@@ -107,6 +107,11 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
 
     const { lessonId } = params.data;
     const { score } = body.data;
+    if (!knownLessonIds.has(lessonId)) {
+      return reply.code(404).send({
+        error: { code: "LESSON_NOT_FOUND", message: "This lesson does not exist in the curriculum." },
+      });
+    }
     const existing = await prisma.lessonProgress.findUnique({
       where: { userId_lessonId: { userId, lessonId } },
       select: { bestScore: true },
