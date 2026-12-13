@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { topicReference } from "../../data/topicReference";
 import { getLearningData } from "../../services/curriculumService";
 import styles from "./ReferencePage.module.css";
 
@@ -28,7 +27,7 @@ const ReferencePage = () => {
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
   const filteredTopics = topics.filter((topic) => {
-    const reference = topicReference[topic.id];
+    const reference = topic.reference;
     const searchable = [
       topic.title,
       topic.description,
