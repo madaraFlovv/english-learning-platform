@@ -1,5 +1,4 @@
 import { learningData } from "../data/learningData";
-import { getTopicAssessment } from "../data/topicAssessments";
 import type { ExerciseQuestion, LearningData, LessonContentBlock, Level, Lesson, Topic } from "../types/learning";
 import { lessonContent } from "../data/exercises/lessons/lessonContent";
 import { topicReference } from "../data/topicReference";
