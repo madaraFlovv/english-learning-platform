@@ -3,8 +3,6 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { getLevelById, getLessonsByTopic, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
-import { topicReference } from "../../data/topicReference";
-import { getTopicAssessment } from "../../data/topicAssessments";
 
 const TopicPage = () => {
   const { progress } = useProgress();
@@ -21,7 +19,7 @@ const TopicPage = () => {
   }
 
   const lessons = getLessonsByTopic(topic.id);
-  const reference = topicReference[topic.id];
+  const reference = topic.reference;
   const getLessonStatus = (lessonId: string) => progress.lessonProgress.find((item) => item.lessonId === lessonId)?.status ?? "not-started";
   const completedLessonsCount = lessons.filter((lesson) => getLessonStatus(lesson.id) === "completed").length;
   const topicProgress = lessons.length > 0 ? Math.round((completedLessonsCount / lessons.length) * 100) : 0;
@@ -65,11 +63,11 @@ const TopicPage = () => {
         </section>
       ) : <section className={styles.referenceIntro}><p>Материал по этой теме готовится. Ниже доступны уроки раздела.</p></section>}
 
-      {getTopicAssessment(topic.id) && (
+      {topic.assessment && (
         <section className={styles.topicOverview}>
           <div className={styles["topic-overview-heading"]}>
             <div><span className={styles["section-eyebrow"]}>ПРОВЕРЬ СЕБЯ</span><h2>Тест по теме</h2></div>
-            <span className={styles["topic-overview-percentage"]}>{getTopicAssessment(topic.id)?.questions.length} вопроса</span>
+            <span className={styles["topic-overview-percentage"]}>{topic.assessment.questions.length} вопроса</span>
           </div>
           <p>Проверь, насколько хорошо ты понял материал. Для успешного результата нужно набрать не менее 75%.</p>
           <Link to={"/topic/" + topic.id + "/test"} className={styles["topic-lesson-arrow"]}>Пройти тест →</Link>
