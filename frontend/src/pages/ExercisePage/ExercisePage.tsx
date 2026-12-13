@@ -290,7 +290,6 @@ const ExercisePageContent = () => {
           )}
 
           {saveError && <p role="alert">{saveError}</p>}
-          {saveError && <p role="alert">{saveError}</p>}
           <div className={styles["exercise-actions"]}>
             {!isAnswered ? (
               <button
