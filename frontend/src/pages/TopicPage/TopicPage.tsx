@@ -63,17 +63,6 @@ const TopicPage = () => {
         </section>
       ) : <section className={styles.referenceIntro}><p>Материал по этой теме готовится. Ниже доступны уроки раздела.</p></section>}
 
-      {topic.assessment && (
-        <section className={styles.topicOverview}>
-          <div className={styles["topic-overview-heading"]}>
-            <div><span className={styles["section-eyebrow"]}>ПРОВЕРЬ СЕБЯ</span><h2>Тест по теме</h2></div>
-            <span className={styles["topic-overview-percentage"]}>{topic.assessment.questions.length} вопроса</span>
-          </div>
-          <p>Проверь, насколько хорошо ты понял материал. Для успешного результата нужно набрать не менее 75%.</p>
-          <Link to={"/topic/" + topic.id + "/test"} className={styles["topic-lesson-arrow"]}>Пройти тест →</Link>
-        </section>
-      )}
-
       <section className={styles.topicOverview}>
         <div className={styles["topic-overview-heading"]}>
           <div><span className={styles["section-eyebrow"]}>ТВОЙ ПРОГРЕСС</span><h2>Прогресс по теме</h2></div>
