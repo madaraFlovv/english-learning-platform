@@ -110,17 +110,6 @@ export type UserProgress = {
 };
 
 /* ==========================================
-   USER PROFILE
-========================================== */
-
-export type UserProfile = {
-  id: string;
-  name: string;
-  email: string;
-  avatarUrl?: string;
-};
-
-/* ==========================================
    COMPLETE LEARNING DATA
 ========================================== */
 

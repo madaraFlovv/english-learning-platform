@@ -1,5 +1,5 @@
 import { apiRequest } from "./apiClient";
-import { createInitialProgress } from "../data/mockProgress";
+import { createInitialProgress } from "../data/initialProgress";
 import { getLevels } from "./curriculumService";
 import type { LessonProgress, UserProgress } from "../types/learning";
 

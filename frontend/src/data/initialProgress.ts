@@ -1,5 +1,6 @@
 import type { UserProgress } from "../types/learning";
 
+// Empty client-side baseline shown only while the authenticated API state loads.
 export const createInitialProgress = (userId: string): UserProgress => ({
   userId,
   currentLevelId: "a1",
