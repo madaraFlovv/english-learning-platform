@@ -163,8 +163,16 @@ const ExercisePageContent = () => {
   const handleNextQuestion = async () => {
     if (currentQuestion === questions.length - 1) {
       const finalScore = Math.round((score / questions.length) * 100);
-      completeLesson(lesson.id, finalScore);
-      setIsFinished(true);
+      setIsSavingResult(true);
+      setSaveError(null);
+      try {
+        await completeLesson(lesson.id, finalScore);
+        setIsFinished(true);
+      } catch {
+        setSaveError("Не удалось сохранить результат. Проверь подключение и попробуй ещё раз.");
+      } finally {
+        setIsSavingResult(false);
+      }
       return;
     }
 
@@ -282,6 +290,7 @@ const ExercisePageContent = () => {
           )}
 
           {saveError && <p role="alert">{saveError}</p>}
+          {saveError && <p role="alert">{saveError}</p>}
           <div className={styles["exercise-actions"]}>
             {!isAnswered ? (
               <button
@@ -296,8 +305,9 @@ const ExercisePageContent = () => {
               <button
                 className={styles["exercise-primary-button"]}
                 onClick={handleNextQuestion}
+                disabled={isSavingResult}
               >
-                {currentQuestion === questions.length - 1
+                {isSavingResult ? "Saving..." : currentQuestion === questions.length - 1
                   ? "See results"
                   : "Next question"}
                 <span>→</span>
