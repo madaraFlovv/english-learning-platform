@@ -91,3 +91,51 @@ model PlacementAttempt {
 
   @@index([userId, createdAt])
 }
+
+model CurriculumLevel {
+  id          String           @id
+  code        CEFRLevel        @unique
+  title       String
+  description String
+  order       Int
+  topics      CurriculumTopic[]
+
+  @@index([order])
+}
+
+model CurriculumTopic {
+  id          String            @id
+  levelId     String
+  title       String
+  description String
+  order       Int
+  level       CurriculumLevel   @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  lessons     CurriculumLesson[]
+
+  @@index([levelId, order])
+}
+
+model CurriculumLesson {
+  id               String                @id
+  topicId          String
+  title            String
+  description      String
+  order            Int
+  estimatedMinutes Int
+  content          Json
+  topic            CurriculumTopic       @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  exercises        CurriculumExercise[]
+
+  @@index([topicId, order])
+}
+
+model CurriculumExercise {
+  id       String           @id
+  lessonId String
+  order    Int
+  type     String
+  data     Json
+  lesson   CurriculumLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, order])
+}
