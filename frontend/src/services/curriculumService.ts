@@ -56,7 +56,7 @@ export const initializeCurriculum = async (): Promise<LearningData> => {
         }
       }
 
-      curriculum = { levels: levels.map(({ topics: _topics, ...level }) => level), topics, lessons, exercises };
+      curriculum = { levels: levels.map((item) => { const { topics: nestedTopics, ...level } = item; void nestedTopics; return level; }), topics, lessons, exercises };
       return curriculum;
     })
     .catch((error: unknown) => {
