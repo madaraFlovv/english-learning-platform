@@ -24,7 +24,7 @@ export const fetchProgress = async (userId: string): Promise<UserProgress> => {
 };
 
 export const saveLessonProgress = (lessonId: string, score: number) =>
-  apiRequest<{ lessonProgress: LessonProgress }>(
+  apiRequest<{ streakDays: number; lastActivityDate: string | null; lessonProgress: LessonProgress }>(
     "/users/me/progress/lessons/" + encodeURIComponent(lessonId),
     { method: "PUT", body: JSON.stringify({ score }) },
   );

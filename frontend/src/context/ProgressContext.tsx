@@ -97,6 +97,8 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
           userId,
           progress: {
             ...current.progress,
+            streakDays: response.streakDays,
+            lastActivityDate: response.lastActivityDate,
             lessonProgress,
             completedLessonsCount: lessonProgress.filter((item) => item.status === "completed").length,
           },

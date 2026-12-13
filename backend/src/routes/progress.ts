@@ -149,7 +149,14 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
       select: { lessonId: true, status: true, bestScore: true, completedAt: true },
     });
 
+    const updatedProgress = await prisma.userProgress.findUniqueOrThrow({
+      where: { userId },
+      select: { streakDays: true, lastActivityDate: true },
+    });
+
     return {
+      streakDays: updatedProgress.streakDays,
+      lastActivityDate: updatedProgress.lastActivityDate?.toISOString().slice(0, 10) ?? null,
       lessonProgress: {
         lessonId: best.lessonId,
         status: best.status.toLowerCase().replace("_", "-"),
