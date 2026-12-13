@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { requireUserId } from "../utils/requireUser.js";
+import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 
 import { evaluatePlacementAnswers, placementLevels } from "../utils/placementScoring.js";
 const answersSchema = z.object({
@@ -9,7 +10,7 @@ const answersSchema = z.object({
 });
 
 export const registerPlacementRoutes = async (app: FastifyInstance) => {
-  app.post("/api/v1/placement-tests/attempts", async (request, reply) => {
+  app.post("/api/v1/placement-tests/attempts", { preHandler: requireTrustedOrigin, config: { rateLimit: { max: 5, timeWindow: "15 minutes" } } }, async (request, reply) => {
     const userId = await requireUserId(request, reply);
     if (!userId) return;
 
