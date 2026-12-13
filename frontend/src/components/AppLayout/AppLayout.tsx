@@ -14,34 +14,56 @@ const AppLayout = () => {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.add("theme-transition");
     root.dataset.theme = theme;
-    try { localStorage.setItem("englishly-theme", theme); } catch { /* session-only theme */ }
+    try { localStorage.setItem("englishly-theme", theme); }
+    catch { /* Theme remains active for this session. */ }
+
+    const transitionId = window.setTimeout(() => root.classList.remove("theme-transition"), 260);
+    return () => window.clearTimeout(transitionId);
   }, [theme]);
 
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    isActive ? [styles.navLink, styles.navActive].join(" ") : styles.navLink;
+  const toggleTheme = () => setTheme((current) => current === "light" ? "dark" : "light");
+  const navClass = (isActive: boolean) => isActive ? [styles.navigationLink, styles.active].join(" ") : styles.navigationLink;
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
+    <div className={styles.appShell}>
+      <aside className={styles.sidebar}>
         <NavLink to="/" className={styles.brand} aria-label="Englishly home">
-          <span className={styles.brandMark}>e</span><span>english<span className={styles.brandAccent}>ly</span></span>
+          <span className={styles.brandMark} aria-hidden="true">e</span>
+          <span className={styles.brandName}>english<span>ly</span></span>
         </NavLink>
+        <div className={styles.sidebarLabel}>ОБУЧЕНИЕ</div>
         <nav className={styles.navigation} aria-label="Основная навигация">
-          <NavLink to="/" end className={navClass}>Маршрут</NavLink>
-          <NavLink to="/reference" className={navClass}>Справочник</NavLink>
-          <NavLink to="/ai" className={navClass}>AI-репетитор <span className={styles.soon}>скоро</span></NavLink>
-          <NavLink to="/account" className={navClass}>Профиль</NavLink>
+          <NavLink to="/" end className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">⌂</span><span>Маршрут</span>
+          </NavLink>
+          <NavLink to="/reference" className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">▤</span><span>Справочник</span>
+          </NavLink>
+          <NavLink to="/ai" className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">✦</span><span>AI-репетитор</span><span className={styles.comingSoon}>скоро</span>
+          </NavLink>
+          <NavLink to="/account" className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">◎</span><span>Профиль</span>
+          </NavLink>
         </nav>
-        <button type="button" className={styles.themeButton} onClick={() => setTheme(v => v === "light" ? "dark" : "light")} aria-pressed={theme === "dark"}>
-          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</span>
-          <span className={theme === "dark" ? [styles.switch, styles.switchOn].join(" ") : styles.switch}><i /></span>
-        </button>
-      </header>
-      <main className={styles.main}>
-        <div key={location.pathname} className={styles.page}><Outlet /></div>
-      </main>
-      <footer className={styles.footer}><span>englishly</span><span>Учись в своём темпе · Каждый день понемногу</span></footer>
+        <div className={styles.sidebarBottom}>
+          <div className={styles.sidebarTip}><span className={styles.tipIcon} aria-hidden="true">✦</span><p>Small steps every day lead to big progress.</p></div>
+          <span className={styles.sidebarVersion}>ENGLISHLY · LEARN AT YOUR PACE</span>
+        </div>
+      </aside>
+      <div className={styles.mainColumn}>
+        <header className={styles.topbar}>
+          <div className={styles.breadcrumb}><span className={styles.breadcrumbDot} />Твоя учебная среда</div>
+          <button type="button" className={styles.themeButton} onClick={toggleTheme} aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"} aria-pressed={theme === "dark"}>
+            <span className={styles.themeIcon} aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+            <span className={styles.themeLabel}>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</span>
+            <span className={theme === "dark" ? [styles.themeTrack, styles.themeTrackDark].join(" ") : styles.themeTrack}><span /></span>
+          </button>
+        </header>
+        <main className={styles.mainContent}><div key={location.pathname} className={styles.pageTransition}><Outlet /></div></main>
+      </div>
     </div>
   );
 };
