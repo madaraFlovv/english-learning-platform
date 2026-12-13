@@ -1,5 +1,3 @@
-import type { CEFRLevelCode } from "../types/learning";
-
 export type TopicAssessmentQuestion = {
   id: string;
   question: string;
