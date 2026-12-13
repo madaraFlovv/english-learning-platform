@@ -1,4 +1,5 @@
 import { getLevels } from "./curriculumService";
+import { apiRequest } from "./apiClient";
 import type { CEFRLevelCode } from "../types/learning";
 import type {
   PlacementLevelResult,
@@ -91,7 +92,6 @@ export const evaluatePlacementTest = (
 export const submitPlacementAttempt = async (
   answers: Record<string, string>,
 ): Promise<PlacementTestResult> => {
-  const { apiRequest } = await import("./apiClient");
   const response = await apiRequest<{
     attempt: {
       level: CEFRLevelCode;
