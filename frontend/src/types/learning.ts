@@ -15,7 +15,7 @@ export type Level = {
 export type TopicReferenceExample = { english: string; russian: string; note?: string };
 export type TopicReferenceSection = { title: string; explanation: string; examples: TopicReferenceExample[]; tip?: string };
 export type TopicReference = { introduction: string; sections: TopicReferenceSection[] };
-export type TopicAssessmentQuestion = { id: string; question: string; options: [string, string, string, string]; correctAnswer: string; explanation: string };
+export type TopicAssessmentQuestion = { id: string; question: string; options: [string, string, string, string] };
 export type TopicAssessment = { topicId: string; questions: TopicAssessmentQuestion[] };
 
 export type Topic = {
@@ -112,6 +112,7 @@ export type UserProgress = {
   currentLevelId: string;
   highestVerifiedLevelId: string | null;
   streakDays: number;
+  lastActivityDate: string | null;
   coins: number;
   completedLessonsCount: number;
   lessonProgress: LessonProgress[];

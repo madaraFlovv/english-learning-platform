@@ -29,6 +29,12 @@ export const saveLessonProgress = (lessonId: string, score: number) =>
     { method: "PUT", body: JSON.stringify({ score }) },
   );
 
+export const submitTopicAssessment = (topicId: string, answers: Record<string, string>) =>
+  apiRequest<{ attempt: { id: string; correctAnswers: number; totalQuestions: number; score: number; passed: boolean; createdAt: string } }>(
+    "/topics/" + encodeURIComponent(topicId) + "/assessment-attempts",
+    { method: "POST", body: JSON.stringify({ answers }) },
+  );
+
 export const saveCurrentLevel = (levelId: string) =>
   apiRequest<{ currentLevelId: string }>("/users/me/progress/current-level", {
     method: "PUT",

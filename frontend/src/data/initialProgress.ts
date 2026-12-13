@@ -6,6 +6,7 @@ export const createInitialProgress = (userId: string): UserProgress => ({
   currentLevelId: "a1",
   highestVerifiedLevelId: null,
   streakDays: 0,
+  lastActivityDate: null,
   coins: 0,
   completedLessonsCount: 0,
   lessonProgress: [],

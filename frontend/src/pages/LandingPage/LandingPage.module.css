@@ -1,8 +1,25 @@
 .roadmap-page {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 28px 22px;
   padding-bottom: 30px;
+}
+.roadmap-header { grid-column: 1 / -1; }
+.progress-section { grid-column: span 5; min-width: 0; }
+.continue-section { grid-column: span 7; min-width: 0; }
+.roadmap-section, .roadmap-footer { grid-column: 1 / -1; }
+.topics-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.topic-card { min-width: 0; }
+@media (max-width: 900px) {
+  .roadmap-page { gap: 24px 16px; }
+  .progress-section { grid-column: span 5; }
+  .continue-section { grid-column: span 7; }
+  .topics-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .progress-section, .continue-section { grid-column: 1 / -1; }
+  .roadmap-page { gap: 23px; }
 }
 
 /* Header */

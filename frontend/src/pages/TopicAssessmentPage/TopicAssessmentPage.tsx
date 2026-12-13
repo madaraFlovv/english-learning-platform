@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getTopicById } from "../../services/curriculumService";
+import { submitTopicAssessment } from "../../services/progressService";
+import { ApiError } from "../../services/apiClient";
 import styles from "./TopicAssessmentPage.module.css";
 
 const TopicAssessmentPage = () => {
@@ -8,28 +10,41 @@ const TopicAssessmentPage = () => {
   const topic = topicId ? getTopicById(topicId) : undefined;
   const assessment = topic?.assessment;
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [isFinished, setIsFinished] = useState(false);
+  const [result, setResult] = useState<{ score: number; correctAnswers: number; totalQuestions: number; passed: boolean } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!topic || !assessment) return <main className={styles.page}><h1>Тест пока недоступен</h1><Link to="/">Вернуться к маршруту</Link></main>;
 
-  const correctCount = assessment.questions.filter((question) => answers[question.id] === question.correctAnswer).length;
-  const score = Math.round((correctCount / assessment.questions.length) * 100);
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const response = await submitTopicAssessment(topic.id, answers);
+      setResult(response.attempt);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Не удалось сохранить результат. Попробуй ещё раз.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <main className={styles.page}>
       <Link to={"/topic/" + topic.id} className={styles.back}>← К теме</Link>
       <header className={styles.header}>
         <span className={styles.eyebrow}>ENGLISHLY · ПРОВЕРКА ЗНАНИЙ</span>
-        <h1>{isFinished ? "Результат теста" : "Проверка темы: " + topic.title}</h1>
-        <p>{isFinished ? "Проверь ответы и повтори объяснения, если допустил ошибки." : "Ответь на вопросы, чтобы проверить, насколько хорошо ты усвоил материал."}</p>
+        <h1>{result ? "Результат теста" : "Проверка темы: " + topic.title}</h1>
+        <p>{result ? "Результат сохранён в твоём профиле." : "Ответь на вопросы, чтобы проверить, насколько хорошо ты усвоил материал."}</p>
       </header>
-      {isFinished ? (
+      {result ? (
         <section className={styles.result}>
-          <div className={styles.score}>{score}<span>/100</span></div>
-          <h2>{score >= 75 ? "Тема усвоена" : "Стоит повторить материал"}</h2>
-          <p>Правильных ответов: {correctCount} из {assessment.questions.length}.</p>
+          <div className={styles.score}>{result.score}<span>/100</span></div>
+          <h2>{result.passed ? "Тема усвоена" : "Стоит повторить материал"}</h2>
+          <p>Правильных ответов: {result.correctAnswers} из {result.totalQuestions}.</p>
+          <p>{result.passed ? "Отличная работа. Результат сохранён." : "Нужно набрать не менее 75%, чтобы успешно пройти проверку."}</p>
           <div className={styles.actions}>
-            <button type="button" onClick={() => { setAnswers({}); setIsFinished(false); }}>Пройти ещё раз</button>
+            <button type="button" onClick={() => { setAnswers({}); setResult(null); setError(null); }}>Пройти ещё раз</button>
             <Link to={"/topic/" + topic.id}>Вернуться к теме</Link>
           </div>
         </section>
@@ -50,7 +65,8 @@ const TopicAssessmentPage = () => {
               </section>
             ))}
           </div>
-          <button type="button" className={styles.submit} disabled={assessment.questions.some((question) => !answers[question.id])} onClick={() => setIsFinished(true)}>Проверить ответы <span>→</span></button>
+          {error && <p role="alert">{error}</p>}
+          <button type="button" className={styles.submit} disabled={isSubmitting || assessment.questions.some((question) => !answers[question.id])} onClick={handleSubmit}>{isSubmitting ? "Сохраняем результат…" : "Проверить ответы"} <span>→</span></button>
         </>
       )}
     </main>
