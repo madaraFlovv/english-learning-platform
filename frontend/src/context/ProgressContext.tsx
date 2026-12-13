@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import {
   completeLessonProgress,
@@ -36,7 +36,7 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
 
   const progress = state.userId === userId ? state.progress : getProgress(userId);
 
-  const refreshProgress = async () => {
+  const refreshProgress = useCallback(async () => {
     if (!userId) return;
     setIsProgressLoading(true);
     setProgressError(null);
@@ -57,7 +57,7 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
       setState({ userId: "", progress: getProgress("") });
       setProgressError(null);
     }
-  }, [status, userId]);
+  }, [status, userId, refreshProgress]);
 
   const setCurrentLevel = async (levelId: string) => {
     const next = selectCurrentLevelProgress(progress, levelId);
