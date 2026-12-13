@@ -79,7 +79,11 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
 
     const { lessonId } = params.data;
     const { score } = body.data;
-    const lessonProgress = await prisma.lessonProgress.upsert({
+    const existing = await prisma.lessonProgress.findUnique({
+      where: { userId_lessonId: { userId, lessonId } },
+      select: { bestScore: true },
+    });
+    const best = await prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       create: {
         userId,
@@ -90,16 +94,9 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
       },
       update: {
         status: "COMPLETED",
-        bestScore: { set: score },
+        bestScore: Math.max(existing?.bestScore ?? 0, score),
         completedAt: new Date(),
       },
-      select: { lessonId: true, status: true, bestScore: true, completedAt: true },
-    });
-
-    // Keep the best result when a lesson is repeated.
-    const best = await prisma.lessonProgress.update({
-      where: { userId_lessonId: { userId, lessonId } },
-      data: { bestScore: Math.max(lessonProgress.bestScore, score) },
       select: { lessonId: true, status: true, bestScore: true, completedAt: true },
     });
 
