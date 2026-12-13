@@ -1,12 +1,8 @@
 import { learningData } from "../data/learningData";
-import type { ExerciseQuestion, LearningData, Level, Lesson, Topic } from "../types/learning";
 import { getTopicAssessment } from "../data/topicAssessments";
+import type { ExerciseQuestion, LearningData, Level, Lesson, Topic } from "../types/learning";
 
-// Mock implementation of the curriculum data source.
-// Pages use this service instead of importing static data files directly.
-// Replace this implementation with API-backed methods when the backend exists.
 export const getLearningData = (): LearningData => learningData;
-
 export const getLevels = (): Level[] => learningData.levels;
 
 export const getLevelById = (levelId: string): Level | undefined =>
@@ -28,7 +24,25 @@ export const getLessonsByTopic = (topicId: string): Lesson[] =>
     .filter((lesson) => lesson.topicId === topicId)
     .sort((first, second) => first.order - second.order);
 
-export const getExercisesByLesson = (lessonId: string) =>
-  learningData.exercises
+export const getExercisesByLesson = (lessonId: string): ExerciseQuestion[] => {
+  const existingExercises = learningData.exercises
     .filter((exercise) => exercise.lessonId === lessonId)
     .sort((first, second) => first.order - second.order);
+  if (existingExercises.length > 0) return existingExercises;
+
+  const lesson = getLessonById(lessonId);
+  if (!lesson) return [];
+  const assessment = getTopicAssessment(lesson.topicId);
+  if (!assessment) return [];
+
+  return assessment.questions.map((question, index) => ({
+    id: question.id + "-" + lessonId,
+    lessonId,
+    order: index + 1,
+    type: "multiple-choice" as const,
+    question: question.question,
+    options: [...question.options],
+    correctAnswer: question.correctAnswer,
+    explanation: question.explanation,
+  }));
+};
