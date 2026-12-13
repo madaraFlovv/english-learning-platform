@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { requireUserId } from "../utils/requireUser.js";
+import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 
 const lessonParamsSchema = z.object({
   lessonId: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
@@ -52,7 +53,7 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
     return { progress: serializeProgress(progress) };
   });
 
-  app.put("/api/v1/users/me/progress/current-level", async (request, reply) => {
+  app.put("/api/v1/users/me/progress/current-level", { preHandler: requireTrustedOrigin }, async (request, reply) => {
     const userId = await requireUserId(request, reply);
     if (!userId) return;
     const parsed = currentLevelSchema.safeParse(request.body);
@@ -65,7 +66,7 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
     return { currentLevelId: progress.currentLevelId };
   });
 
-  app.put("/api/v1/users/me/progress/lessons/:lessonId", async (request, reply) => {
+  app.put("/api/v1/users/me/progress/lessons/:lessonId", { preHandler: requireTrustedOrigin }, async (request, reply) => {
     const userId = await requireUserId(request, reply);
     if (!userId) return;
 
