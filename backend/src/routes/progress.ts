@@ -6,6 +6,8 @@ import { requireUserId } from "../utils/requireUser.js";
 const lessonParamsSchema = z.object({
   lessonId: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
 });
+const currentLevelSchema = z.object({ levelId: z.enum(["a1", "a2", "b1", "b2", "c1"]) });
+const levelOrder = ["a1", "a2", "b1", "b2", "c1"];
 const lessonResultSchema = z.object({
   score: z.number().int().min(0).max(100),
 });
@@ -48,6 +50,19 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
     });
 
     return { progress: serializeProgress(progress) };
+  });
+
+  app.put("/api/v1/users/me/progress/current-level", async (request, reply) => {
+    const userId = await requireUserId(request, reply);
+    if (!userId) return;
+    const parsed = currentLevelSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: { code: "VALIDATION_ERROR", message: "Choose a valid CEFR level." } });
+    const current = await prisma.userProgress.findUnique({ where: { userId }, select: { highestVerifiedLevelId: true } });
+    const requestedOrder = levelOrder.indexOf(parsed.data.levelId);
+    const verifiedOrder = levelOrder.indexOf(current?.highestVerifiedLevelId ?? "a1");
+    if (requestedOrder > verifiedOrder) return reply.code(403).send({ error: { code: "LEVEL_LOCKED", message: "This level has not been verified yet." } });
+    const progress = await prisma.userProgress.upsert({ where: { userId }, create: { userId, currentLevelId: parsed.data.levelId }, update: { currentLevelId: parsed.data.levelId }, select: { currentLevelId: true } });
+    return { currentLevelId: progress.currentLevelId };
   });
 
   app.put("/api/v1/users/me/progress/lessons/:lessonId", async (request, reply) => {
