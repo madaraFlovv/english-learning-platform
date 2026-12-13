@@ -65,7 +65,7 @@ const main = async () => {
         create: { id, lessonId, order, type, data },
       });
     }
-  });
+  }, { maxWait: 10000, timeout: 120000 });
   console.log("Curriculum seed complete:", {
     levels: learningData.levels.length,
     topics: learningData.topics.length,
