@@ -23,3 +23,6 @@
 @media(max-width:1100px){.topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.controls{align-items:stretch;flex-direction:column}.searchLabel{min-width:0}.topicGrid{grid-template-columns:1fr}.groupHeader{align-items:flex-start}}
 @media(max-width:520px){.page{gap:22px}.topicCard{min-height:150px;padding:16px}.header p{font-size:13px}}
+
+/* Refined reference library */
+.page{gap:34px}.controls{padding:20px 22px;border-radius:19px}.searchLabel input{min-height:48px;border-radius:12px}.topicGrid{gap:15px}.topicCard{min-height:190px;padding:21px;border-radius:19px}.topicCard h3{font-size:17px}.topicCard p{font-size:12px}.groupHeader h2{font-size:24px}@media(max-width:700px){.page{gap:25px}.topicCard{min-height:160px}}

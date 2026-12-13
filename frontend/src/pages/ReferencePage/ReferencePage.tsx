@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { topicReference } from "../../data/topicReference";
 import { getLearningData } from "../../services/curriculumService";
 import styles from "./ReferencePage.module.css";
 
@@ -28,7 +27,7 @@ const ReferencePage = () => {
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
   const filteredTopics = topics.filter((topic) => {
-    const reference = topicReference[topic.id];
+    const reference = topic.reference;
     const searchable = [
       topic.title,
       topic.description,
@@ -67,7 +66,7 @@ const ReferencePage = () => {
           </header>
           <div className={styles.topicGrid}>
             {group.topics.map((topic) => {
-              const reference = topicReference[topic.id];
+              const reference = topic.reference;
               return (
                 <Link to={"/topic/" + topic.id + "?source=reference"} className={styles.topicCard} key={topic.id}>
                   <div className={styles.cardMeta}><span>{getLevelCode(topic.levelId)}</span><span>{reference?.sections.length ?? 0} блоков</span></div>

@@ -49,3 +49,12 @@
 .exercise-result>p{margin:0 0 24px;color:var(--color-text-secondary);font-size:14px;line-height:1.65}
 .result-progress{margin-bottom:25px}
 @media(max-width:560px){.exercise-header{align-items:flex-start}.exercise-header h1{font-size:26px}.exercise-counter{font-size:19px}.exercise-card{padding:21px;border-radius:19px}.exercise-card h2{font-size:21px}.exercise-footer{flex-direction:column}.exercise-result{margin:32px auto;padding:25px}}
+
+/* Small-screen spacing and focus states for the practice flow. */
+.exercise-page{max-width:980px;margin:0 auto}
+.exercise-option:focus-visible,.exercise-primary-button:focus-visible,.exercise-fill-input:focus-visible{outline:3px solid var(--color-primary-border);outline-offset:3px}
+.exercise-footer{flex-wrap:wrap}
+@media(max-width:560px){.exercise-footer{font-size:10px}.exercise-result{margin:28px auto}.exercise-option{padding:12px 13px;font-size:13px}}
+
+/* Refined exercise interaction */
+.exercise-container{max-width:820px}.exercise-card{border-radius:26px;padding:clamp(25px,4vw,42px)}.exercise-option{min-height:58px;padding:15px 17px;border-width:1px;border-radius:14px}.exercise-option:not(:disabled):hover{transform:translateY(-2px)}.exercise-primary-button{min-height:49px;padding:13px 22px;border-radius:12px}.exercise-result{border-radius:26px}@media(max-width:560px){.exercise-card{padding:21px;border-radius:20px}.exercise-actions .exercise-primary-button{width:100%}}

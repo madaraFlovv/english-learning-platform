@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { getLevelById, getLessonsByTopic, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
-import { topicReference } from "../../data/topicReference";
 
 const TopicPage = () => {
   const { progress } = useProgress();
@@ -20,14 +19,14 @@ const TopicPage = () => {
   }
 
   const lessons = getLessonsByTopic(topic.id);
-  const reference = topicReference[topic.id];
+  const reference = topic.reference;
   const getLessonStatus = (lessonId: string) => progress.lessonProgress.find((item) => item.lessonId === lessonId)?.status ?? "not-started";
   const completedLessonsCount = lessons.filter((lesson) => getLessonStatus(lesson.id) === "completed").length;
   const topicProgress = lessons.length > 0 ? Math.round((completedLessonsCount / lessons.length) * 100) : 0;
 
   return (
     <div className={styles["topic-page"]}>
-      <Link to="/reference" className={styles["topic-back-link"]}><span aria-hidden="true">←</span> К справочнику</Link>
+      <Link to={isReferenceMode ? "/reference" : "/"} className={styles["topic-back-link"]}><span aria-hidden="true">←</span> {isReferenceMode ? "К справочнику" : "К маршруту"}</Link>
       <header className={styles["topic-header"]}>
         <div>
           <span className={styles["section-eyebrow"]}>{isReferenceMode ? "СПРАВОЧНИК" : level ? level.code + " · " + level.title : "ENGLISH REFERENCE"}</span>
@@ -83,7 +82,7 @@ const TopicPage = () => {
               const statusClass = [styles["topic-lesson-status"], styles[status + "-label"]].filter(Boolean).join(" ");
               const statusLabel = status === "completed" ? "Завершено" : status === "in-progress" ? "В процессе" : "Не начато";
               return (
-                <Link key={lesson.id} to={"/lesson/" + lesson.id} className={cardClass}>
+                <Link key={lesson.id} to={"/lesson/" + lesson.id + (isReferenceMode ? "?source=reference" : "")} className={cardClass}>
                   <div className={styles["topic-lesson-number"]}>{String(index + 1).padStart(2, "0")}</div>
                   <div className={styles["topic-lesson-content"]}>
                     <div className={styles["topic-lesson-title-row"]}><h3>{lesson.title}</h3><span className={statusClass}>{statusLabel}</span></div>

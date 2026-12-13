@@ -1,48 +1,36 @@
 # Instructions for AI coding agents
 
-Before editing this repository, read:
-- `PROJECT_CONTEXT.md`
-- `PROJECT_STATUS.md`
-- `ARCHITECTURE.md`
-- `ROADMAP.md`
+Read `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `ARCHITECTURE.md` and `ROADMAP.md` before making substantial changes. Inspect the actual source files; code is authoritative when documentation disagrees.
 
-Then inspect the actual source files relevant to the requested task. Source code is authoritative if documentation and code disagree.
+## Project conventions
 
-## Non-negotiable project conventions
+- Extend the existing Englishly application; do not generate a replacement.
+- Use TypeScript with strict types and arrow functions for project functions/components.
+- Use CSS Modules for component and page styling. Shared tokens belong in `frontend/src/styles/`.
+- Preserve route paths, curriculum IDs and existing user flows unless a change is deliberate and documented.
+- Avoid broad unrelated refactors and unnecessary dependencies.
+- Keep secrets, database URLs, session tokens and AI provider keys out of frontend code and committed files.
+- Keep the curated A1–C1 curriculum separate from the future AI tutor. AI must not generate the canonical roadmap.
 
-- This is the Englishly school project. Help maintain and extend the existing application; do not generate a replacement project.
-- Use TypeScript and preserve type safety.
-- Use CSS Modules for page/component styles. Shared colors and theme tokens belong in the global design-token files.
-- Use arrow functions for functions and React components. Do not introduce ordinary function declarations.
-- Do not rewrite unrelated files or perform broad refactors without explaining the need.
-- Preserve route paths and existing domain IDs unless the task explicitly requires changing them.
-- Do not invent features, API endpoints, database tables or installed dependencies.
-- The current application is a frontend prototype using local data and mock progress. Do not claim it has real authentication, persistence, backend or AI.
-- Never expose private API keys or secrets in client-side code.
-- Keep the predefined A1–C1 curriculum separate from AI Tutor functionality. AI does not generate the whole Roadmap.
+## Current architecture facts
+
+- Frontend: React + TypeScript + Vite.
+- Backend: Fastify + TypeScript + Prisma 7.
+- Database: PostgreSQL.
+- Authentication: server-managed sessions in HttpOnly cookies.
+- Backend persists lesson progress and placement attempts; placement scoring is performed on the server.
+- Curriculum, lesson content, lesson exercises, topic reference and topic knowledge checks are currently version-controlled TypeScript data in the frontend. They are not yet stored or served from PostgreSQL.
+- Lesson exercise scores are currently calculated by the frontend and range-validated by the backend. Do not describe them as tamper-resistant.
+- Topic assessment results and streak calculation are not persisted/implemented.
+- AI Tutor and module-based learning are planned, not implemented.
 
 ## Workflow
 
-1. Summarize the relevant current implementation.
-2. Explain the smallest reasonable implementation plan.
-3. Make focused changes.
-4. Run `npm run build` and `npm run lint` from `frontend/` when possible.
-5. Report exactly what changed and which checks were actually run.
-6. Update project documentation when implementation status or architecture changes.
-7. Do not silently replace mock data with browser storage or introduce new libraries.
-
-
-## Learning levels and Account
-
-- `UserProgress.currentLevelId` is the user's chosen learning level; `highestVerifiedLevelId` is the maximum level confirmed by the placement test.
-- Do not merge these concepts or overwrite the user's current choice when a retake produces a higher verified maximum.
-- `setCurrentLevel` must reject levels above the verified maximum. Before a placement result exists, only the initial A1 level is available.
-- Changing the current level must not delete or reset per-lesson progress.
-- Account is currently a frontend prototype using mock progress; do not describe it as a real authenticated account.
-
-## Placement Test
-
-- The initial test uses `data/placementQuestions.ts` and `services/placementService.ts`; do not duplicate its scoring rules in the page.
-- A CEFR band is passed at 75% correct, and the estimated level advances only through consecutive passed bands from A1 upward.
-- Keep the result explicitly described as an indicative grammar/vocabulary estimate, not official CEFR certification.
-- When changing the question bank or scoring rules, update `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`, `ARCHITECTURE.md` and `ROADMAP.md`.
+1. Inspect the relevant UI, service, API route, Prisma model and docs before editing.
+2. Keep business rules in services/backend, not large page components.
+3. Validate request bodies and path parameters on the backend; derive user identity from the session, never from client-supplied user IDs.
+4. For cookie-authenticated mutations, enforce trusted Origin and authentication.
+5. Update API contract and project docs when routes, models or behavior change.
+6. Run `npm run build` and `npm run lint` in `frontend/`; run `npm test` and `npm run build` in `backend/` when relevant.
+7. Report exactly which checks were run. Do not claim tests passed unless their results are available.
+8. Never merge changes into `main` without explicit approval.

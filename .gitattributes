@@ -1,0 +1,2 @@
+# Keep Prisma migration checksums stable across Windows and Unix.
+*.sql text eol=lf

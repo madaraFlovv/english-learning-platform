@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import { getExercisesByLesson, getLevelById, getLessonById, getTopicById } from "../../services/curriculumService";
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
+import { ApiError } from "../../services/apiClient";
 
 import styles from "./ExercisePage.module.css";
 
@@ -13,6 +14,8 @@ const normalizeAnswer = (answer: string) => {
 
 const ExercisePageContent = () => {
   const { lessonId } = useParams();
+  const location = useLocation();
+  const sourceSuffix = new URLSearchParams(location.search).get("source") === "reference" ? "?source=reference" : "";
   const { completeLesson, progress: userProgress } = useProgress();
 
   const lesson = lessonId ? getLessonById(lessonId) : undefined;
@@ -24,6 +27,8 @@ const ExercisePageContent = () => {
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [isSavingResult, setIsSavingResult] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   if (!lesson) {
     return (
@@ -66,7 +71,7 @@ const ExercisePageContent = () => {
   if (questions.length === 0) {
     return (
       <div className={styles["exercise-page"]}>
-        <Link to={`/lesson/${lesson.id}`} className={styles["exercise-back-link"]}>
+        <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-back-link"]}>
           ← Back to lesson
         </Link>
 
@@ -78,7 +83,7 @@ const ExercisePageContent = () => {
             later.
           </p>
 
-          <Link to={`/lesson/${lesson.id}`} className={styles["exercise-primary-button"]}>
+          <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-primary-button"]}>
             Back to lesson
             <span>→</span>
           </Link>
@@ -127,7 +132,7 @@ const ExercisePageContent = () => {
       <div className={styles["exercise-result"]}>
         <h1>Something went wrong</h1>
         <p>We couldn't load this question.</p>
-        <Link to={`/lesson/${lesson.id}`} className={styles["exercise-primary-button"]}>
+        <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-primary-button"]}>
           Back to lesson
           <span>→</span>
         </Link>
@@ -158,11 +163,27 @@ const ExercisePageContent = () => {
     }
   };
 
-  const handleNextQuestion = () => {
+  const handleNextQuestion = async () => {
     if (currentQuestion === questions.length - 1) {
       const finalScore = Math.round((score / questions.length) * 100);
-      completeLesson(lesson.id, finalScore);
-      setIsFinished(true);
+      setIsSavingResult(true);
+      setSaveError(null);
+      try {
+        await completeLesson(lesson.id, finalScore);
+        setIsFinished(true);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 0) {
+          setSaveError("Не удаётся связаться с backend. Проверь, что сервер запущен на localhost:3000 и база данных доступна.");
+        } else if (error instanceof ApiError && error.status === 401) {
+          setSaveError("Сессия истекла. Войди в аккаунт и попробуй завершить упражнение ещё раз.");
+        } else if (error instanceof ApiError) {
+          setSaveError(error.message);
+        } else {
+          setSaveError("Не удалось сохранить результат. Попробуй ещё раз.");
+        }
+      } finally {
+        setIsSavingResult(false);
+      }
       return;
     }
 
@@ -173,7 +194,7 @@ const ExercisePageContent = () => {
 
   return (
     <div className={styles["exercise-page"]}>
-      <Link to={`/lesson/${lesson.id}`} className={styles["exercise-back-link"]}>
+      <Link to={`/lesson/${lesson.id}${sourceSuffix}`} className={styles["exercise-back-link"]}>
         ← Back to lesson
       </Link>
 
@@ -279,6 +300,7 @@ const ExercisePageContent = () => {
             </div>
           )}
 
+          {saveError && <p role="alert">{saveError}</p>}
           <div className={styles["exercise-actions"]}>
             {!isAnswered ? (
               <button
@@ -293,8 +315,9 @@ const ExercisePageContent = () => {
               <button
                 className={styles["exercise-primary-button"]}
                 onClick={handleNextQuestion}
+                disabled={isSavingResult}
               >
-                {currentQuestion === questions.length - 1
+                {isSavingResult ? "Saving..." : currentQuestion === questions.length - 1
                   ? "See results"
                   : "Next question"}
                 <span>→</span>

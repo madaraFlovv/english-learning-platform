@@ -1,0 +1,77 @@
+import { PrismaClient, CEFRLevel } from "../src/generated/prisma/client.js";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { config } from "dotenv";
+import { learningData } from "../../frontend/src/data/learningData.ts";
+import { lessonContent } from "../../frontend/src/data/exercises/lessons/lessonContent.ts";
+import { topicReference } from "../../frontend/src/data/topicReference.ts";
+import { topicAssessments } from "../../frontend/src/data/topicAssessments.ts";
+
+const asJson = (value: unknown) => JSON.parse(JSON.stringify(value));
+
+config();
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is required to seed curriculum.");
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
+
+const buildContent = (lessonId: string, lesson: (typeof learningData.lessons)[number]) => {
+  const authored = lessonContent[lessonId];
+  if (authored?.length) return authored;
+  const reference = topicReference[lesson.topicId];
+  if (!reference) return [{ type: "heading", text: lesson.title }, { type: "paragraph", text: lesson.description }];
+  const section = reference.sections[Math.min(Math.max(lesson.order - 1, 0), reference.sections.length - 1)];
+  if (!section) return [{ type: "heading", text: lesson.title }, { type: "paragraph", text: reference.introduction }];
+  return [
+    { type: "heading", text: lesson.title },
+    { type: "paragraph", text: reference.introduction },
+    { type: "rule", title: section.title, description: section.explanation },
+    ...section.examples.map((example) => ({ type: "example", english: example.english, translation: example.russian, note: example.note })),
+  ];
+};
+
+const main = async () => {
+  await prisma.$transaction(async (tx) => {
+    for (const level of learningData.levels) {
+      await tx.curriculumLevel.upsert({
+        where: { id: level.id },
+        update: { code: level.code as CEFRLevel, title: level.title, description: level.description, order: level.order },
+        create: { ...level, code: level.code as CEFRLevel },
+      });
+    }
+    for (const topic of learningData.topics) {
+      const reference = topicReference[topic.id];
+      const assessment = topicAssessments.find((item) => item.topicId === topic.id);
+      const optionalContent = {
+        ...(reference ? { reference: asJson(reference) } : {}),
+        ...(assessment ? { assessment: asJson(assessment) } : {}),
+      };
+      await tx.curriculumTopic.upsert({
+        where: { id: topic.id },
+        update: { levelId: topic.levelId, title: topic.title, description: topic.description, order: topic.order, ...optionalContent },
+        create: { ...topic, ...optionalContent },
+      });
+    }
+    for (const lesson of learningData.lessons) {
+      await tx.curriculumLesson.upsert({
+        where: { id: lesson.id },
+        update: { topicId: lesson.topicId, title: lesson.title, description: lesson.description, order: lesson.order, estimatedMinutes: lesson.estimatedMinutes, content: buildContent(lesson.id, lesson) },
+        create: { ...lesson, content: buildContent(lesson.id, lesson) },
+      });
+    }
+    for (const exercise of learningData.exercises) {
+      const { id, lessonId, order, type, ...data } = exercise;
+      await tx.curriculumExercise.upsert({
+        where: { id },
+        update: { lessonId, order, type, data },
+        create: { id, lessonId, order, type, data },
+      });
+    }
+  }, { maxWait: 10000, timeout: 120000 });
+  console.log("Curriculum seed complete:", {
+    levels: learningData.levels.length,
+    topics: learningData.topics.length,
+    lessons: learningData.lessons.length,
+    exercises: learningData.exercises.length,
+  });
+};
+
+main().catch((error) => { console.error("Curriculum seed failed:", error); process.exitCode = 1; }).finally(async () => { await prisma.$disconnect(); });
