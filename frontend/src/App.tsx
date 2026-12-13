@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ProgressProvider } from "./context/ProgressContext";
@@ -8,16 +8,16 @@ import { initializeCurriculum } from "./services/curriculumService";
 const CurriculumLoader = ({ children }: { children: ReactNode }) => {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
-  const load = () => {
+  const load = useCallback(() => {
     setStatus("loading");
     void initializeCurriculum()
       .then(() => setStatus("ready"))
       .catch(() => setStatus("error"));
-  };
+  }, []);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   if (status === "loading") {
     return (
