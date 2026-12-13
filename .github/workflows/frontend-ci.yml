@@ -2,7 +2,7 @@ name: Frontend checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, project-completion-review]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-ci.yml"
