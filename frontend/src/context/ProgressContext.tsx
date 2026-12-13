@@ -48,7 +48,7 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
     } finally {
       setIsProgressLoading(false);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     if (status === "authenticated" && userId) {
