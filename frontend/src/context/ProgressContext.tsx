@@ -52,10 +52,7 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
 
   useEffect(() => {
     if (status === "authenticated" && userId) {
-      void refreshProgress();
-    } else if (status === "unauthenticated") {
-      setState({ userId: "", progress: getProgress("") });
-      setProgressError(null);
+      void Promise.resolve().then(() => refreshProgress());
     }
   }, [status, userId, refreshProgress]);
 
