@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getTopicById } from "../../services/curriculumService";
-import { getTopicAssessment } from "../../data/topicAssessments";
 import styles from "./TopicAssessmentPage.module.css";
 
 const TopicAssessmentPage = () => {
   const { topicId } = useParams();
   const topic = topicId ? getTopicById(topicId) : undefined;
-  const assessment = topicId ? getTopicAssessment(topicId) : undefined;
+  const assessment = topic?.assessment;
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isFinished, setIsFinished] = useState(false);
 
