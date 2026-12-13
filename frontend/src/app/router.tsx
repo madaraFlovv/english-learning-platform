@@ -11,6 +11,7 @@ import ReferencePage from "../pages/ReferencePage/ReferencePage";
 import PlaceholderPage from "../pages/PlaceholderPage/PlaceholderPage";
 import LoginPage from "../pages/LoginPage/LoginPage";
 import RegisterPage from "../pages/RegisterPage/RegisterPage";
+import TopicAssessmentPage from "../pages/TopicAssessmentPage/TopicAssessmentPage";
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
         { path: "/ai", element: <PlaceholderPage title="AI-репетитор" description="Персональный AI-помощник для практики английского, объяснения ошибок и диалогов. Сейчас мы проектируем безопасную интеграцию и готовим этот раздел к запуску." /> },
         { path: "/placement-test", element: <PlacementTestPage /> },
         { path: "/topic/:topicId", element: <TopicPage /> },
+        { path: "/topic/:topicId/test", element: <TopicAssessmentPage /> },
         { path: "/lesson/:lessonId", element: <LessonPage /> },
         { path: "/exercise/:lessonId", element: <ExercisePage /> },
         { path: "/account", element: <AccountPage /> },
