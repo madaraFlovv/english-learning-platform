@@ -78,9 +78,9 @@ export type MultipleChoiceExercise = {
 export type FillInTheBlanksExercise = {
   type: "fill-in-the-blanks";
   sentence: string;
-  correctAnswer: string;
+  correctAnswer?: string;
   acceptedAnswers?: string[];
-  explanation: string;
+  explanation?: string;
 };
 
 export type ExerciseBase = {
