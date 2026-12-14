@@ -4,9 +4,9 @@ import { prisma } from "../lib/prisma.js";
 import { requireUserId } from "../utils/requireUser.js";
 import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 import { checkLessonExerciseAnswer, evaluateLessonAnswers } from "../utils/lessonExerciseScoring.js";
+import { calculateStreakDays, canAccessLessonLevel } from "../utils/progressRules.js";
 const lessonParamsSchema = z.object({ lessonId: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/) });
 const currentLevelSchema = z.object({ levelId: z.enum(["a1", "a2", "b1", "b2", "c1"]) });
-const levelOrder = ["A1", "A2", "B1", "B2", "C1"] as const;
 const answerSchema = z.object({ exerciseId: z.string().trim().min(1).max(120), answer: z.string().trim().min(1).max(500) });
 const attemptSchema = z.object({ answers: z.record(z.string(), z.string().max(500)).refine((answers) => Object.keys(answers).length <= 20) });
 const serializeProgress = (progress: {
@@ -26,9 +26,7 @@ const findAccessibleLesson = async (userId: string, lessonId: string) => {
   });
   if (!lesson) return { error: "not_found" as const };
   const progress = await prisma.userProgress.findUnique({ where: { userId }, select: { highestVerifiedLevelId: true } });
-  const verifiedOrder = Math.max(0, levelOrder.indexOf((progress?.highestVerifiedLevelId ?? "a1").toUpperCase() as typeof levelOrder[number]));
-  const lessonOrder = levelOrder.indexOf(lesson.topic.level.code);
-  if (lessonOrder < 0 || lessonOrder > verifiedOrder) return { error: "locked" as const };
+  if (!canAccessLessonLevel(lesson.topic.level.code, progress?.highestVerifiedLevelId ?? null)) return { error: "locked" as const };
   return { lesson };
 };
 const isSerializationConflict = (error: unknown) => typeof error === "object" && error !== null && "code" in error && error.code === "P2034";
@@ -46,9 +44,7 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
     const parsed = currentLevelSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: { code: "VALIDATION_ERROR", message: "Choose a valid CEFR level." } });
     const current = await prisma.userProgress.findUnique({ where: { userId }, select: { highestVerifiedLevelId: true } });
-    const requestedOrder = levelOrder.indexOf(parsed.data.levelId.toUpperCase() as typeof levelOrder[number]);
-    const verifiedOrder = Math.max(0, levelOrder.indexOf((current?.highestVerifiedLevelId ?? "a1").toUpperCase() as typeof levelOrder[number]));
-    if (requestedOrder < 0 || requestedOrder > verifiedOrder) return reply.code(403).send({ error: { code: "LEVEL_LOCKED", message: "This level has not been verified yet." } });
+    if (!canAccessLessonLevel(parsed.data.levelId, current?.highestVerifiedLevelId ?? null)) return reply.code(403).send({ error: { code: "LEVEL_LOCKED", message: "This level has not been verified yet." } });
     const progress = await prisma.userProgress.upsert({ where: { userId }, create: { userId, currentLevelId: parsed.data.levelId }, update: { currentLevelId: parsed.data.levelId }, select: { currentLevelId: true } });
     return { currentLevelId: progress.currentLevelId };
   });
@@ -89,11 +85,7 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
         try {
           return await prisma.$transaction(async (tx) => {
             const currentProgress = await tx.userProgress.upsert({ where: { userId }, create: { userId }, update: {}, select: { streakDays: true, lastActivityDate: true } });
-            const previousDate = currentProgress.lastActivityDate;
-            const dayDifference = previousDate ? Math.round((activityDate.getTime() - previousDate.getTime()) / 86400000) : null;
-            let streakDays = currentProgress.streakDays;
-            if (dayDifference === null || dayDifference > 1) streakDays = 1;
-            else if (dayDifference === 1) streakDays += 1;
+            const streakDays = calculateStreakDays(currentProgress.streakDays, currentProgress.lastActivityDate, activityDate);
             const updatedProgress = await tx.userProgress.update({ where: { userId }, data: { streakDays, lastActivityDate: activityDate }, select: { streakDays: true, lastActivityDate: true } });
             const existing = await tx.lessonProgress.findUnique({ where: { userId_lessonId: { userId, lessonId: params.data.lessonId } }, select: { bestScore: true } });
             const savedLesson = await tx.lessonProgress.upsert({
