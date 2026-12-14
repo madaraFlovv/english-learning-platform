@@ -7,7 +7,7 @@ import { submitTopicAssessment } from "../../services/progressService";
 import { ApiError } from "../../services/apiClient";
 import styles from "./TopicAssessmentPage.module.css";
 
-const TopicAssessmentPage = () => {
+const TopicAssessmentPageContent = () => {
   const { topicId } = useParams();
   const location = useLocation();
   const { progress } = useProgress();
@@ -103,6 +103,11 @@ const TopicAssessmentPage = () => {
       )}
     </main>
   );
+};
+
+const TopicAssessmentPage = () => {
+  const { topicId } = useParams();
+  return <TopicAssessmentPageContent key={topicId ?? "missing"} />;
 };
 
 export default TopicAssessmentPage;

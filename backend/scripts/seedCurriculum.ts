@@ -48,9 +48,6 @@ const buildTopicAssessment = (topicId: string) => {
   const base = topicAssessments.find((item) => item.topicId === topicId);
   if (!base) return undefined;
 
-  const topicLessonIds = new Set(
-    learningData.lessons.filter((lesson) => lesson.topicId === topicId).map((lesson) => lesson.id),
-  );
   const lessonQuestions = learningData.lessons
     .filter((lesson) => lesson.topicId === topicId)
     .map((lesson) => learningData.exercises.find((exercise) => exercise.lessonId === lesson.id && exercise.type === "multiple-choice"))
