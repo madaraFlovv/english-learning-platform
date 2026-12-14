@@ -173,7 +173,7 @@ const ExercisePageContent = () => {
         setIsFinished(true);
       } catch (error) {
         if (error instanceof ApiError && error.status === 0) {
-          setSaveError("Не удаётся связаться с backend. Проверь, что сервер запущен на localhost:3000 и база данных доступна.");
+          setSaveError("Не удалось связаться с сервером. Проверь подключение к интернету и попробуй ещё раз.");
         } else if (error instanceof ApiError && error.status === 401) {
           setSaveError("Сессия истекла. Войди в аккаунт и попробуй завершить упражнение ещё раз.");
         } else if (error instanceof ApiError) {
