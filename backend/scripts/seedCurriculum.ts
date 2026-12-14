@@ -31,9 +31,10 @@ const validateCurriculum = () => {
     );
   }
 
-  const topicsWithoutAssessment = learningData.topics.filter(
-    (topic) => !topicAssessments.some((assessment) => assessment.topicId === topic.id && assessment.questions.length > 0),
-  );
+  const topicsWithoutAssessment = learningData.topics.filter((topic) => {
+    const assessment = buildTopicAssessment(topic.id);
+    return !assessment || assessment.questions.length < 4;
+  });
   if (topicsWithoutAssessment.length > 0) {
     throw new Error(
       `Missing topic assessments for topics: ${topicsWithoutAssessment.map((topic) => topic.id).join(", ")}`,
@@ -123,7 +124,7 @@ const main = async () => {
     lessons: learningData.lessons.length,
     exercises: learningData.exercises.length,
     topicAssessments: learningData.topics.length,
-    questionsPerTopicAssessment: 5,
+    minimumQuestionsPerTopicAssessment: 4,\n    topicAssessmentQuestionCounts: learningData.topics.map((topic) => ({ topicId: topic.id, count: buildTopicAssessment(topic.id)?.questions.length ?? 0 })),
   });
 };
 
