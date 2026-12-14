@@ -1,6 +1,6 @@
 import type { ExerciseQuestion } from "../../../types/learning";
 
-type Pair = [string, string, string[], string, string, string, string, string, string, string];
+type Pair = [string, string, string[], string, string, string, string, string];
 
 const pairs: Pair[] = [
   ["present-simple-affirmative","He ___ coffee every morning.",["drink","drinks","drinking","is drink"],"drinks","He is third-person singular, so the verb takes -s.","My friends ___ near the station.","live","Use the base verb with the plural subject my friends."],
