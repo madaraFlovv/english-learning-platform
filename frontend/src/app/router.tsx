@@ -8,6 +8,7 @@ import ExercisePage from "../pages/ExercisePage/ExercisePage";
 import PlacementTestPage from "../pages/PlacementTestPage/PlacementTestPage";
 import AccountPage from "../pages/AccountPage/AccountPage";
 import ReferencePage from "../pages/ReferencePage/ReferencePage";
+import AIPage from "../pages/AIPage/AIPage";
 import LoginPage from "../pages/LoginPage/LoginPage";
 import RegisterPage from "../pages/RegisterPage/RegisterPage";
 import TopicAssessmentPage from "../pages/TopicAssessmentPage/TopicAssessmentPage";
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       children: [
         { path: "/", element: <LandingPage /> },
         { path: "/reference", element: <ReferencePage /> },
+        { path: "/ai", element: <AIPage /> },
         { path: "/placement-test", element: <PlacementTestPage /> },
         { path: "/topic/:topicId", element: <TopicPage /> },
         { path: "/topic/:topicId/assessment", element: <TopicAssessmentPage /> },

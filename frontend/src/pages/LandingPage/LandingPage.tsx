@@ -260,7 +260,7 @@ const LandingPage = () => {
                 aria-label={isLocked ? `Preview locked level ${level.code}` : `Select level ${level.code}`}
               >
                 <span>{level.code}</span>
-                {isLocked && <span className={styles["level-lock-icon"]} aria-hidden="true">🔒</span>}
+                {isLocked && <span className={styles["level-preview-label"]}>Скоро</span>}
               </button>
             );
           })}
@@ -268,7 +268,7 @@ const LandingPage = () => {
 
         {isSelectedLevelLocked && (
           <div className={styles["locked-level-notice"]}>
-            <span className={styles["locked-level-notice-icon"]} aria-hidden="true">🔒</span>
+            <span className={styles["locked-level-notice-icon"]} aria-hidden="true">i</span>
             <div>
               <strong>{currentLevel.code} is a preview</strong>
               <p>Explore the topics you will study at this level. Complete the placement test to unlock it.</p>
@@ -307,7 +307,7 @@ const LandingPage = () => {
                       {topic.status === "completed" && "Completed"}
                       {topic.status === "in-progress" && "In progress"}
                       {topic.status === "available" && "Available"}
-                      {topic.status === "locked" && "Locked"}
+                      {topic.status === "locked" && "Следующий этап"}
                     </span>
                   </div>
 
@@ -333,7 +333,7 @@ const LandingPage = () => {
                   {topic.status === "completed" && "✓"}
                   {topic.status === "in-progress" && "→"}
                   {topic.status === "available" && "→"}
-                  {topic.status === "locked" && "⌑"}
+                  {topic.status === "locked" && "→"}
                 </span>
               </>
             );

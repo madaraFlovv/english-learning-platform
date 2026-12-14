@@ -41,6 +41,9 @@ const AppLayout = () => {
           <NavLink to="/reference" className={({ isActive }) => navClass(isActive)}>
             <span className={styles.navigationIcon} aria-hidden="true">▤</span><span>Справочник</span>
           </NavLink>
+          <NavLink to="/ai" className={({ isActive }) => navClass(isActive)}>
+            <span className={styles.navigationIcon} aria-hidden="true">✧</span><span>AI-помощник</span><span className={styles.comingSoon}>СКОРО</span>
+          </NavLink>
           <NavLink to="/account" className={({ isActive }) => navClass(isActive)}>
             <span className={styles.navigationIcon} aria-hidden="true">◎</span><span>Профиль</span>
           </NavLink>
