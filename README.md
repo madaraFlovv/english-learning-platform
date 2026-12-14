@@ -141,7 +141,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Открой [http://localhost:5173](http://localhost:5173). В режиме разработки Vite перенаправляет запросы `/api` на локальный backend.
+Открой [http://localhost:5173](http://localhost:5173). В режиме разработки Vite перенаправляет запросы `/api` на локальный backend. Файл `frontend/.env.example` использует `/api/v1` для этого прокси.
 
 ### 3. Проверка состояния API
 
@@ -176,7 +176,8 @@ GitHub Actions автоматически проверяет сборку fronte
 | --- | --- |
 | Авторизация | `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me` |
 | Учебная программа | `/curriculum` |
-| Прогресс | `/users/me/progress`, `/users/me/progress/current-level`, `/users/me/progress/lessons/:lessonId` |
+| Прогресс | `/users/me/progress`, `/users/me/progress/current-level`, `/users/me/progress/lessons/:lessonId/attempts` |
+| Проверка ответа упражнения | `/lessons/:lessonId/exercise-checks` |
 | Входной тест | `/placement-tests/attempts` |
 | Проверка темы | `/topics/:topicId/assessment-attempts` |
 | Состояние API | `/health`, `/health/ready` |
@@ -186,9 +187,16 @@ GitHub Actions автоматически проверяет сборку fronte
 - Пароли хешируются с помощью scrypt.
 - Сессии используют случайные токены в HttpOnly cookies; в базе хранится хеш токена.
 - Доступ к пользовательским данным определяется серверной сессией.
-- Входной тест и проверки знаний по темам оцениваются на сервере.
-- Практические задания уроков проверяются в интерфейсе, а backend сохраняет переданный результат и лучший балл. Поэтому оценку практики урока пока нельзя считать защищённой от изменения со стороны клиента.
+- Входной тест, проверки знаний по темам и практические задания уроков оцениваются на сервере.
+- Публичный API учебной программы не возвращает правильные ответы упражнений.
+- Backend проверяет доступ к уровню урока, принимает ответы вместо готового балла и атомарно сохраняет результат и streak.
 - Секреты и реальные строки подключения не должны попадать в репозиторий.
+
+## Production-конфигурация
+
+Frontend и backend развёртываются отдельно. Для production-сборки frontend используется `frontend/.env.production` с адресом backend API. При настройке проекта в Timeweb рекомендуется явно задать переменную сборки `VITE_API_BASE_URL=https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1`; она имеет приоритет над файлом. Не указывай `localhost` в production.
+
+В переменных окружения backend должны быть заданы `DATABASE_URL`, `DIRECT_URL` и `FRONTEND_ORIGIN=https://madaraflovv-english-learning-platform-1779.twc1.net`. `FRONTEND_ORIGIN` должен совпадать с origin опубликованного frontend, чтобы CORS и проверка Origin разрешали запросы браузера. После изменения frontend-переменной необходимо выполнить новую production-сборку и развернуть её.
 
 ## Развёрнутая версия
 
