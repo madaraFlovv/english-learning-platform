@@ -10,7 +10,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "test": "tsx --test src/utils/placementScoring.test.ts",
+    "test": "tsx --test src/utils/placementScoring.test.ts src/utils/lessonExerciseScoring.test.ts",
     "db:seed": "tsx scripts/seedCurriculum.ts"
   },
   "dependencies": {
