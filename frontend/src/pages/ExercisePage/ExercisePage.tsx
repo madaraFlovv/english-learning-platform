@@ -5,12 +5,9 @@ import { getExercisesByLesson, getLevelById, getLessonById, getTopicById } from 
 import { useProgress } from "../../context/ProgressContext";
 import { isLevelUnlocked } from "../../services/levelAccessService";
 import { ApiError } from "../../services/apiClient";
+import { checkLessonExerciseAnswer, type ExerciseCheckResult } from "../../services/progressService";
 
 import styles from "./ExercisePage.module.css";
-
-const normalizeAnswer = (answer: string) => {
-  return answer.trim().toLowerCase();
-};
 
 const ExercisePageContent = () => {
   const { lessonId } = useParams();
@@ -26,6 +23,9 @@ const ExercisePageContent = () => {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [checkResult, setCheckResult] = useState<ExerciseCheckResult | null>(null);
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [isSavingResult, setIsSavingResult] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -142,34 +142,32 @@ const ExercisePageContent = () => {
 
   const progress = ((currentQuestion + 1) / questions.length) * 100;
 
-  const acceptedAnswers =
-    question.type === "fill-in-the-blanks"
-      ? [question.correctAnswer, ...(question.acceptedAnswers ?? [])]
-      : [question.correctAnswer];
+  const isCorrect = checkResult?.isCorrect ?? false;
 
-  const isCorrect =
-    selectedAnswer !== null &&
-    acceptedAnswers.some(
-      (answer) => normalizeAnswer(answer) === normalizeAnswer(selectedAnswer),
-    );
-
-  const handleCheckAnswer = () => {
-    if (!selectedAnswer?.trim() || isAnswered) return;
-
-    setIsAnswered(true);
-
-    if (isCorrect) {
-      setScore((previousScore) => previousScore + 1);
+  const handleCheckAnswer = async () => {
+    if (!selectedAnswer?.trim() || isAnswered || isCheckingAnswer) return;
+    setIsCheckingAnswer(true);
+    setSaveError(null);
+    try {
+      const response = await checkLessonExerciseAnswer(lesson.id, question.id, selectedAnswer);
+      setAnswers((previous) => ({ ...previous, [question.id]: selectedAnswer }));
+      setCheckResult(response.result);
+      setIsAnswered(true);
+      if (response.result.isCorrect) setScore((previousScore) => previousScore + 1);
+    } catch (error) {
+      setSaveError(error instanceof ApiError ? error.message : "Не удалось проверить ответ. Попробуй ещё раз.");
+    } finally {
+      setIsCheckingAnswer(false);
     }
   };
 
   const handleNextQuestion = async () => {
     if (currentQuestion === questions.length - 1) {
-      const finalScore = Math.round((score / questions.length) * 100);
       setIsSavingResult(true);
       setSaveError(null);
       try {
-        await completeLesson(lesson.id, finalScore);
+        const result = await completeLesson(lesson.id, answers);
+        setScore(result.correctAnswers);
         setIsFinished(true);
       } catch (error) {
         if (error instanceof ApiError && error.status === 0) {
@@ -189,6 +187,7 @@ const ExercisePageContent = () => {
 
     setCurrentQuestion((previousQuestion) => previousQuestion + 1);
     setSelectedAnswer(null);
+    setCheckResult(null);
     setIsAnswered(false);
   };
 
@@ -238,7 +237,7 @@ const ExercisePageContent = () => {
             <div className={styles["exercise-options"]}>
               {question.options.map((option, index) => {
                 const isSelected = selectedAnswer === option;
-                const isCorrectOption = option === question.correctAnswer;
+                const isCorrectOption = option === checkResult?.correctAnswer;
 
                 const optionClass = [
                   styles["exercise-option"],
@@ -252,7 +251,7 @@ const ExercisePageContent = () => {
                     key={option}
                     className={optionClass}
                     onClick={() => setSelectedAnswer(option)}
-                    disabled={isAnswered}
+                    disabled={isAnswered || isCheckingAnswer}
                   >
                     <span className={styles["option-letter"]}>
                       {String.fromCharCode(65 + index)}
@@ -275,7 +274,7 @@ const ExercisePageContent = () => {
                 placeholder="Type your answer..."
                 value={selectedAnswer ?? ""}
                 onChange={(event) => setSelectedAnswer(event.target.value)}
-                disabled={isAnswered}
+                disabled={isAnswered || isCheckingAnswer}
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -290,11 +289,11 @@ const ExercisePageContent = () => {
             >
               <h3>{isCorrect ? "Correct answer!" : "Not quite right"}</h3>
 
-              <p>{question.explanation}</p>
+              <p>{checkResult?.explanation}</p>
 
               {!isCorrect && question.type === "fill-in-the-blanks" && (
                 <p className={styles["exercise-correct-answer"]}>
-                  Correct answer: <strong>{question.correctAnswer}</strong>
+                  Correct answer: <strong>{checkResult?.correctAnswer}</strong>
                 </p>
               )}
             </div>
@@ -306,9 +305,9 @@ const ExercisePageContent = () => {
               <button
                 className={styles["exercise-primary-button"]}
                 onClick={handleCheckAnswer}
-                disabled={!selectedAnswer?.trim()}
+                disabled={!selectedAnswer?.trim() || isCheckingAnswer}
               >
-                Check answer
+                {isCheckingAnswer ? "Checking..." : "Check answer"}
                 <span>→</span>
               </button>
             ) : (
