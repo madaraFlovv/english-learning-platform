@@ -8,9 +8,7 @@ export type PlacementTestQuestion = {
   prompt: string;
   type: "multiple-choice" | "text-input";
   options?: string[];
-  correctAnswer: string;
   acceptedAnswers?: string[];
-  explanation: string;
 };
 
 export type PlacementLevelResult = {

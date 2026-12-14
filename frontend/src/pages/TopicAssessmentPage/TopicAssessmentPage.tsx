@@ -39,7 +39,7 @@ const TopicAssessmentPageContent = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const response = await submitTopicAssessment(topic.id, answers);
+      const response = await submitTopicAssessment(topic.id, answers, isReferenceMode ? "reference" : undefined);
       setResult(response.attempt);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Не удалось сохранить результат. Попробуй ещё раз.");

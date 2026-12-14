@@ -1,8 +1,9 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
+import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 import {
   createSessionToken,
   hashSessionToken,
@@ -27,17 +28,6 @@ const cookieOptions = {
   secure: env.NODE_ENV === "production",
   sameSite: "lax" as const,
   maxAge: SESSION_DURATION_SECONDS,
-};
-
-const verifyOrigin = async (request: FastifyRequest, reply: FastifyReply) => {
-  if (!env.FRONTEND_ORIGIN.includes(request.headers.origin ?? "")) {
-    return reply.code(403).send({
-      error: {
-        code: "INVALID_ORIGIN",
-        message: "This request origin is not allowed.",
-      },
-    });
-  }
 };
 
 const createUserSession = async (userId: string, reply: FastifyReply) => {
@@ -72,7 +62,7 @@ export const registerAuthRoutes = async (app: FastifyInstance) => {
           timeWindow: "15 minutes",
         },
       },
-      preHandler: verifyOrigin,
+      preHandler: requireTrustedOrigin,
     },
     async (request, reply) => {
       const parsed = registerSchema.safeParse(request.body);
@@ -141,7 +131,7 @@ export const registerAuthRoutes = async (app: FastifyInstance) => {
           timeWindow: "15 minutes",
         },
       },
-      preHandler: verifyOrigin,
+      preHandler: requireTrustedOrigin,
     },
     async (request, reply) => {
       const parsed = loginSchema.safeParse(request.body);
@@ -234,7 +224,7 @@ export const registerAuthRoutes = async (app: FastifyInstance) => {
   app.post(
     "/api/v1/auth/logout",
     {
-      preHandler: verifyOrigin,
+      preHandler: requireTrustedOrigin,
     },
     async (request, reply) => {
       const token = request.cookies[SESSION_COOKIE_NAME];

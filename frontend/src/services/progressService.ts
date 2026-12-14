@@ -40,9 +40,9 @@ export const saveLessonProgress = (lessonId: string, answers: Record<string, str
     { method: "POST", body: JSON.stringify({ answers }) },
   );
 
-export const submitTopicAssessment = (topicId: string, answers: Record<string, string>) =>
+export const submitTopicAssessment = (topicId: string, answers: Record<string, string>, source?: "reference") =>
   apiRequest<{ attempt: { id: string; correctAnswers: number; totalQuestions: number; score: number; passed: boolean; createdAt: string } }>(
-    "/topics/" + encodeURIComponent(topicId) + "/assessment-attempts",
+    "/topics/" + encodeURIComponent(topicId) + "/assessment-attempts" + (source ? "?source=" + source : ""),
     { method: "POST", body: JSON.stringify({ answers }) },
   );
 

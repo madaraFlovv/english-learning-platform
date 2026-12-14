@@ -1,10 +1,4 @@
-import type {
-  CEFRLevelCode,
-  Level,
-  Topic,
-  Lesson,
-  LearningData,
-} from "../types/learning";
+import type { CEFRLevelCode, Level, Topic, Lesson, LearningData } from "./types.js";
 
 // ==========================================
 // LEVELS

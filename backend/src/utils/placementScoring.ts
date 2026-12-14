@@ -18,7 +18,7 @@ const normalize = (value: string) => value.trim().toLocaleLowerCase();
 
 export const evaluatePlacementAnswers = (answers: Record<string, string>): PlacementEvaluation => {
   const ids = Object.keys(placementAnswerKey);
-  if (ids.some((id) => typeof answers[id] !== "string") || Object.keys(answers).some((id) => !(id in placementAnswerKey))) {
+  if (ids.some((id) => typeof answers[id] !== "string") || Object.keys(answers).some((id) => !Object.hasOwn(placementAnswerKey, id))) {
     throw new Error("Placement answers must contain every known question exactly once.");
   }
   const levelResults = placementLevels.map((level) => {

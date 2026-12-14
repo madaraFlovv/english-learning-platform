@@ -6,7 +6,7 @@ import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 import { evaluatePlacementAnswers, placementLevels } from "../utils/placementScoring.js";
 
 const answersSchema = z.object({
-  answers: z.record(z.string(), z.string().max(300)),
+  answers: z.record(z.string().trim().min(1).max(120), z.string().trim().min(1).max(300)).refine((answers) => Object.keys(answers).length === 20),
 });
 
 export const registerPlacementRoutes = async (app: FastifyInstance) => {
