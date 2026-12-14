@@ -13,6 +13,34 @@ const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required to seed curriculum.");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
+const validateCurriculum = () => {
+  const exerciseIds = new Set<string>();
+  for (const exercise of learningData.exercises) {
+    if (exerciseIds.has(exercise.id)) {
+      throw new Error(`Duplicate exercise id: ${exercise.id}`);
+    }
+    exerciseIds.add(exercise.id);
+  }
+
+  const lessonsWithoutPractice = learningData.lessons.filter(
+    (lesson) => learningData.exercises.filter((exercise) => exercise.lessonId === lesson.id).length === 0,
+  );
+  if (lessonsWithoutPractice.length > 0) {
+    throw new Error(
+      `Missing practice exercises for lessons: ${lessonsWithoutPractice.map((lesson) => lesson.id).join(", ")}`,
+    );
+  }
+
+  const topicsWithoutAssessment = learningData.topics.filter(
+    (topic) => !topicAssessments.some((assessment) => assessment.topicId === topic.id && assessment.questions.length > 0),
+  );
+  if (topicsWithoutAssessment.length > 0) {
+    throw new Error(
+      `Missing topic assessments for topics: ${topicsWithoutAssessment.map((topic) => topic.id).join(", ")}`,
+    );
+  }
+};
+
 const buildTopicAssessment = (topicId: string) => {
   const base = topicAssessments.find((item) => item.topicId === topicId);
   if (!base) return undefined;
