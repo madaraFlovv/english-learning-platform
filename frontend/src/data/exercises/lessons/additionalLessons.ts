@@ -63,10 +63,75 @@ const pairs: Pair[] = [
   ["advanced-discussion","Which response politely asks someone to clarify a point?",["That's nonsense.","Could you elaborate on what you mean?","Whatever.","You're wrong."],"Could you elaborate on what you mean?","This is a tactful way to request further explanation.","I take your point; ___, I see the issue differently.","however","However introduces a polite contrast with the previous statement."]
 ];
 
-const makeMultipleChoice = (row: Pair): ExerciseQuestion => ({
-  id: `${row[0]}-extra-1`,
+
+
+// Второй комплект заданий: вместе с исходной парой даёт ровно четыре вопроса
+// в каждом уроке. В каждом наборе есть выбор ответа и ввод ответа.
+const extraPairs: Pair[] = [
+  ["present-simple-affirmative","My father ___ in a hospital.",["work","works","working","is work"],"works","With he, she and it, add -s to most verbs.","The children ___ English at school.","study","Use the base form with a plural subject."],
+  ["present-simple-third-person","Anna ___ dinner for her family.",["cook","cooks","cooking","is cook"],"cooks","Cook takes -s with the third-person singular subject Anna.","My brother ___ in a bank.","works","Work takes -s with he."],
+  ["present-simple-adverbs","She is ___ late; she is always on time.",["often","never","sometimes","usually"],"never","Never means that something does not happen at any time.","We ___ visit our grandparents on Sundays.","often","Often describes something that happens many times."],
+  ["present-simple-practice","Choose the correct sentence.",["She don't like tea.","She doesn't likes tea.","She doesn't like tea.","She not like tea."],"She doesn't like tea.","Use doesn't + the base form of the verb.","Tom ___ football after school.","plays","With Tom, use the third-person singular form plays."],
+  ["present-simple-negatives","I ___ eat meat.",["doesn't","don't","am not","isn't"],"don't","Use don't with I, you, we and they.","Sarah ___ watch TV in the morning.","doesn't","Use doesn't with she; the main verb stays in its base form."],
+  ["present-simple-questions","___ your sister work here?",["Do","Does","Is","Are"],"Does","Use does with he, she and it in Present Simple questions.","___ they live near the station?","Do","Use do with they."],
+  ["question-words","___ are my keys? — They are on the table.",["When","Who","Where","Why"],"Where","Where asks about a place.","___ are you learning English? — Because I need it for work.","Why","Why asks for a reason."],
+  ["daily-routines","I always ___ my bed in the morning.",["do","make","take","have"],"make","The natural collocation is make your bed.","He ___ to bed at eleven every night.","goes","Go takes -es with he."],
+  ["family-and-friends","Your father's sister is your ___.",["niece","aunt","cousin","granddaughter"],"aunt","An aunt is your mother’s or father’s sister.","My brother's daughter is my ___.","niece","A niece is the daughter of your brother or sister."],
+  ["food-and-drinks","Could you buy a ___ of bread?",["slice","loaf","cup","bowl"],"loaf","A loaf is a whole unit of bread.","I'd like a ___ of cheese, please.","slice","A slice is a thin, flat piece cut from a larger item."],
+  ["past-simple-introduction","___ you visit London last year?",["Do","Have","Did","Were"],"Did","Use did to form Past Simple questions.","They ___ the train home yesterday.","took","Took is the Past Simple form of take."],
+  ["past-simple-regular","The class ___ at 9 a.m. yesterday.",["start","starts","started","starting"],"started","Regular verbs form Past Simple with -ed.","She ___ (study) English last night.","studied","When a verb ends in consonant + y, change y to ied."],
+  ["past-simple-irregular","We ___ a new table last weekend.",["buy","buyed","bought","buying"],"bought","Bought is the irregular Past Simple form of buy.","He ___ (take) my umbrella by mistake.","took","Took is the Past Simple form of take."],
+  ["future-will","The doorbell is ringing. I ___ open the door.",["am going","will","did","have"],"will","Will is natural for a decision made at the moment of speaking.","Don't worry. I ___ help you with your bags.","will","Will is also used to make offers and promises."],
+  ["future-going-to","We have saved enough money. We ___ buy a car.",["will to","are going to","going","did"],"are going to","Be going to expresses an intention or plan made before speaking.","Look at the sky! It ___ (snow).","is going to snow","Use am/is/are going to + base verb for a prediction based on evidence."],
+  ["future-comparison","I have decided to call a taxi. I ___ take a taxi home.",["will","am going to","did","have"],"am going to","Going to is suitable for a plan or intention decided before speaking.","The phone is ringing. I ___ answer it.","will","Will is common for a spontaneous decision."],
+  ["countable-uncountable","Which word is normally uncountable?",["chair","coin","furniture","bottle"],"furniture","Furniture is uncountable; we do not normally say furnitures.","Can I have a ___ of advice?","piece","Use a piece of with the uncountable noun advice."],
+  ["some-any","There aren't ___ apples in the fridge.",["some","any","much","a little"],"any","Any is common in negative sentences.","We bought ___ fresh vegetables at the market.","some","Some is commonly used in affirmative sentences."],
+  ["much-many","How ___ money do you need?",["many","much","few","several"],"much","Money is uncountable, so use much in questions about quantity.","There are ___ books on the shelf.","many","Use many with countable plural nouns."],
+  ["comparative-adjectives","My new phone is ___ than my old one.",["expensive","more expensive","most expensive","the expensive"],"more expensive","Use more before most longer adjectives in the comparative form.","This exercise is ___ (easy) than the previous one.","easier","Change consonant + y to -ier in the comparative."],
+  ["superlative-adjectives","This is the ___ view in the whole city.",["more beautiful","most beautiful","beautifuler","beautiful"],"most beautiful","Use the most with longer adjectives in the superlative form.","That was the ___ (bad) day of my holiday.","worst","Worst is the irregular superlative form of bad."],
+  ["as-as","My sister is as ___ as I am.",["tall","taller","tallest","more tall"],"tall","Use the base form of the adjective in as + adjective + as.","Today isn't ___ cold as yesterday.","as","The negative equality structure is not as + adjective + as."],
+  ["present-perfect-introduction","I ___ not seen this film before.",["has","have","did","am"],"have","Use have with I in Present Perfect.","She ___ (write) three emails today.","has written","Use has + past participle with she."],
+  ["present-perfect-ever-never","Have you ___ eaten Japanese food?",["never","ever","since","for"],"ever","Ever is common in questions about life experience.","He has ___ travelled by plane; this is his first flight.","never","Never means that an experience has not happened at any time."],
+  ["present-perfect-for-since","We have lived here ___ three years.",["since","for","during","from"],"for","For is used with a duration of time.","She has worked here ___ 2021.","since","Since introduces the starting point of a period."],
+  ["past-continuous-introduction","At 9 p.m., they ___ for the exam.",["studied","were studying","have studied","study"],"were studying","Use were + verb-ing with they for an action in progress in the past.","I ___ (sleep) when you called.","was sleeping","Use was + verb-ing with I."],
+  ["past-continuous-interruptions","We ___ home when it began to rain.",["walked","were walking","are walking","have walked"],"were walking","Past Continuous describes the longer action interrupted by a shorter Past Simple event.","The children ___ (play) while their mother was cooking.","were playing","Use were + verb-ing for a plural subject."],
+  ["past-continuous-storytelling","The wind ___ and the rain was falling.",["blows","was blowing","has blown","is blowing"],"was blowing","Past Continuous describes the background of a past story.","The guests ___ (dance) when the music stopped.","were dancing","Use were + verb-ing with the plural subject guests."],
+  ["modal-ability","My grandmother ___ speak four languages.",["can","must","should","ought"],"can","Can expresses present ability.","When I was six, I ___ ride a bicycle.","could","Could expresses general ability in the past."],
+  ["modal-obligation","I ___ wear a uniform at work; it is a company rule.",["might","have to","could","would"],"have to","Have to expresses an obligation imposed by a rule or situation.","You ___ use your phone during the exam; it is forbidden.","mustn't","Mustn't expresses prohibition."],
+  ["modal-advice","You have a headache. You ___ get some rest.",["should","mustn't","can't","would"],"should","Should is used to give advice.","You ___ see a doctor if the pain continues.","ought to","Ought to is another way to give advice."],
+  ["zero-conditional","If you heat water to 100°C, it ___.",["boil","boils","will boil","boiled"],"boils","Zero Conditional uses Present Simple for general facts.","If plants don't get sunlight, they ___ (die).","die","Use Present Simple in both parts of a general truth."],
+  ["first-conditional","If we don't leave now, we ___ the train.",["miss","missed","will miss","would miss"],"will miss","First Conditional uses will + base verb for a possible future result.","If she ___ (finish) early, she'll join us.","finishes","Use Present Simple in the if-clause."],
+  ["conditional-practice","If I finish my work early, I ___ you.",["call","called","will call","would call"],"will call","Use First Conditional for a realistic future possibility.","If you mix blue and yellow, you ___ green.","get","Use Zero Conditional for a general fact."],
+  ["past-perfect","When we arrived, the train ___ already ___.",["has / left","had / left","was / leave","did / left"],"had / left","Past Perfect marks an action completed before another past event.","They ___ (eat) before the guests arrived.","had eaten","Use had + past participle for the earlier past action."],
+  ["present-perfect-continuous","It ___ all morning, so the streets are wet.",["rained","has been raining","is rain","had rain"],"has been raining","Present Perfect Continuous emphasizes an activity continuing up to now or its present result.","We ___ (wait) for the bus for twenty minutes.","have been waiting","Use have/has been + verb-ing."],
+  ["perfect-tenses-comparison","By the time I called, she ___ the report.",["has finished","had finished","will finish","finishes"],"had finished","Past Perfect shows that the report was finished before another past event.","I ___ (know) him for ten years.","have known","Present Perfect connects a past situation with the present."],
+  ["second-conditional","If I won the lottery, I ___ around the world.",["travel","will travel","would travel","would have travelled"],"would travel","Second Conditional uses would + base verb for an imaginary present or future result.","If he ___ (be) here, he would know what to do.","were","Were is commonly used in hypothetical if-clauses."],
+  ["third-conditional","If you had called me, I ___ you.",["would help","will help","would have helped","helped"],"would have helped","Third Conditional describes an unreal result in the past.","If they ___ (study) harder, they would have passed.","had studied","Use Past Perfect in the if-clause of Third Conditional."],
+  ["mixed-conditionals","If she had taken the job, she ___ in London now.",["lives","would live","would be living","will live"],"would be living","A past condition can have a continuing present result in a mixed conditional.","If I had set an alarm, I ___ (not / miss) the meeting yesterday.","wouldn't have missed","Use would have + past participle for an unreal past result."],
+  ["reported-statements","“I have finished,” he said. He said he ___ finished.",["has","had","will have","is"],"had","Present Perfect commonly shifts to Past Perfect in reported speech.","“I will help,” she said. She said she ___ help.","would","Will commonly changes to would after a past reporting verb."],
+  ["reported-questions","She asked me where I ___.",["do I live","live","lived","did I lived"],"lived","Reported questions use statement word order and often shift the tense back.","He asked if I ___ ready.","was","Use subject + verb order in reported yes/no questions."],
+  ["reported-commands","The teacher told us ___ quiet.",["be","being","to be","been"],"to be","Reported commands use tell + object + to-infinitive.","She told me ___ the window.","not to open","Use not to + infinitive for a negative reported command."],
+  ["passive-voice","The novel ___ by a famous author.",["wrote","was written","has wrote","is writing"],"was written","Past Simple Passive is was/were + past participle.","The results ___ (announce) tomorrow.","will be announced","Future Passive is will be + past participle."],
+  ["defining-relative-clauses","The laptop ___ I bought yesterday is already broken.",["who","where","which","whose"],"which","Use which for things in a defining relative clause.","The man ___ works here is my uncle.","who","Use who for people."],
+  ["non-defining-relative-clauses","My car, ___ is ten years old, still runs well.",["that","who","which","where"],"which","Use which in a non-defining clause about a thing; do not use that.","Emma, ___ brother lives in Paris, is visiting us.","whose","Whose expresses possession in a relative clause."],
+  ["inversion","Rarely ___ such a beautiful performance.",["we see","do we see","we do see","see we"],"do we see","Rarely at the beginning of a sentence triggers subject-auxiliary inversion.","Never ___ (I / experience) anything like it.","have I experienced","With never at the beginning, place the auxiliary before the subject."],
+  ["cleft-sentences","It was Anna ___ found the missing wallet.",["which","where","who","whose"],"who","Use who to focus on a person in an it-cleft sentence.","___ I need is a quiet place to work.","What","A what-cleft focuses on the information introduced by what."],
+  ["ellipsis-substitution","“I love classical music.” “So ___ I.”",["am","do","have","can"],"do","Use so + auxiliary + subject to agree with an affirmative statement.","“I can't drive.” “Neither ___ I.”","can","Use neither + auxiliary + subject to agree with a negative statement."],
+  ["modal-deduction-present","The office is dark and empty. They ___ be at work.",["must","can't","might to","should have"],"can't","Can't expresses a strong negative deduction about the present.","That ___ be the correct answer; it contradicts the facts.","can't","Use can't + base verb for a strong belief that something is impossible."],
+  ["modal-deduction-past","He is not here. He ___ have forgotten about the meeting.",["must","must have","should","can"],"must have","Must have + past participle expresses a strong deduction about the past.","She ___ have left already; her coat is still here.","might","Might have expresses a possible explanation about the past."],
+  ["modal-perfect-forms","You ___ have called me; I was waiting for your news.",["should","shouldn't","can","will"],"should","Should have expresses that an action was advisable but did not happen.","We needn't ___ (buy) any food; there was plenty at home.","have bought","Needn't have + past participle means the action was unnecessary but was done."],
+  ["advanced-collocations","You should ___ responsibility for your decision.",["do","take","make","put"],"take","The natural collocation is take responsibility.","The team has made significant ___ this year.","progress","Make progress is a standard collocation."],
+  ["idioms-and-expressions","When you meet someone for the first time, a joke can help ___.",["break the ice","spill the beans","hit the road","miss the boat"],"break the ice","Break the ice means to make people feel more relaxed in a social situation.","I think you've ___ the nail on the head.","hit","Hit the nail on the head means to describe exactly what is correct."],
+  ["register-and-style","Which sentence is most appropriate in a formal request?",["Send me that file now.","I would appreciate it if you could send me the file.","Gimme the file.","You gotta send it."],"I would appreciate it if you could send me the file.","This conditional structure makes a request polite and formal.","Could you please ___ me with this matter?","assist","Assist is a suitably formal alternative to help."],
+  ["academic-writing","Which verb cautiously presents what evidence shows?",["proves forever","indicates","guarantees","knows"],"indicates","Indicates is a precise academic verb that avoids overstating the evidence.","___ the limitations, the study provides useful findings.","Despite","Despite introduces a contrast and is followed by a noun phrase."],
+  ["argumentation","Which phrase adds another supporting point?",["Nevertheless","Furthermore","In contrast","Although"],"Furthermore","Furthermore adds a related supporting point to an argument.","The policy was introduced ___ reduce energy use.","to","Use the infinitive to express the purpose of an action."],
+  ["advanced-discussion","Which phrase acknowledges another person's view before disagreeing?",["That's completely wrong.","I see your point, but...","Whatever you say.","I won't discuss it."],"I see your point, but...","This phrase acknowledges the other perspective and introduces a tactful contrast.","Could you clarify what you mean ___ that statement?","by","What do you mean by...? is a natural way to ask for clarification."],
+];
+
+const makeMultipleChoice = (row: Pair, suffix = "extra", order = 20): ExerciseQuestion => ({
+  id: `${row[0]}-${suffix}-1`,
   lessonId: row[0],
-  order: 20,
+  order,
   type: "multiple-choice",
   question: row[1],
   options: row[2],
@@ -74,17 +139,20 @@ const makeMultipleChoice = (row: Pair): ExerciseQuestion => ({
   explanation: row[4],
 });
 
-const makeFill = (row: Pair): ExerciseQuestion => ({
-  id: `${row[0]}-extra-2`,
+const makeFill = (row: Pair, suffix = "extra", order = 21): ExerciseQuestion => ({
+  id: `${row[0]}-${suffix}-2`,
   lessonId: row[0],
-  order: 21,
+  order,
   type: "fill-in-the-blanks",
   sentence: row[5],
   correctAnswer: row[6],
   explanation: row[7],
 });
 
-export const additionalLessonExercises: ExerciseQuestion[] = pairs.flatMap((row) => [
-  makeMultipleChoice(row),
-  makeFill(row),
-]);
+export const additionalLessonExercises: ExerciseQuestion[] = [
+  ...pairs.flatMap((row) => [makeMultipleChoice(row), makeFill(row)]),
+  ...extraPairs.flatMap((row) => [
+    makeMultipleChoice(row, "review", 22),
+    makeFill(row, "review", 23),
+  ]),
+];

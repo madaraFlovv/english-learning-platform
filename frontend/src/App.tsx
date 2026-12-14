@@ -9,11 +9,15 @@ const CurriculumLoader = ({ children }: { children: ReactNode }) => {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   const load = useCallback(() => {
-    setStatus("loading");
     void initializeCurriculum()
       .then(() => setStatus("ready"))
       .catch(() => setStatus("error"));
   }, []);
+
+  const retry = useCallback(() => {
+    setStatus("loading");
+    load();
+  }, [load]);
 
   useEffect(() => {
     load();
@@ -33,7 +37,7 @@ const CurriculumLoader = ({ children }: { children: ReactNode }) => {
         <div>
           <h1>Не удалось загрузить учебную программу</h1>
           <p>Проверь, что backend запущен и база данных доступна. Затем попробуй ещё раз.</p>
-          <button type="button" onClick={load}>Повторить загрузку</button>
+          <button type="button" onClick={retry}>Повторить загрузку</button>
         </div>
       </main>
     );

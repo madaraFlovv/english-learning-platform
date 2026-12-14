@@ -22,12 +22,15 @@ const validateCurriculum = () => {
     exerciseIds.add(exercise.id);
   }
 
-  const lessonsWithoutPractice = learningData.lessons.filter(
-    (lesson) => learningData.exercises.filter((exercise) => exercise.lessonId === lesson.id).length === 0,
-  );
-  if (lessonsWithoutPractice.length > 0) {
+  const lessonsWithWrongQuestionCount = learningData.lessons
+    .map((lesson) => ({
+      lessonId: lesson.id,
+      count: learningData.exercises.filter((exercise) => exercise.lessonId === lesson.id).length,
+    }))
+    .filter((item) => item.count !== 4);
+  if (lessonsWithWrongQuestionCount.length > 0) {
     throw new Error(
-      `Missing practice exercises for lessons: ${lessonsWithoutPractice.map((lesson) => lesson.id).join(", ")}`,
+      `Every lesson must have exactly 4 practice questions: ${lessonsWithWrongQuestionCount.map((item) => `${item.lessonId} (${item.count})`).join(", ")}`,
     );
   }
 
@@ -123,7 +126,7 @@ const main = async () => {
     lessons: learningData.lessons.length,
     exercises: learningData.exercises.length,
     topicAssessments: learningData.topics.length,
-    questionsPerTopicAssessment: 5,
+    questionsPerLessonTest: 4,
   });
 };
 
