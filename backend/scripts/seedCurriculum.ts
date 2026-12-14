@@ -20,8 +20,10 @@ const buildTopicAssessment = (topicId: string) => {
   const topicLessonIds = new Set(
     learningData.lessons.filter((lesson) => lesson.topicId === topicId).map((lesson) => lesson.id),
   );
-  const lessonQuestions = learningData.exercises
-    .filter((exercise) => topicLessonIds.has(exercise.lessonId) && exercise.type === "multiple-choice")
+  const lessonQuestions = learningData.lessons
+    .filter((lesson) => lesson.topicId === topicId)
+    .map((lesson) => learningData.exercises.find((exercise) => exercise.lessonId === lesson.id && exercise.type === "multiple-choice"))
+    .filter((exercise): exercise is Extract<(typeof learningData.exercises)[number], { type: "multiple-choice" }> => Boolean(exercise))
     .slice(0, 3)
     .map((exercise) => ({
       id: `${topicId}-${exercise.id}`,
