@@ -13,6 +13,28 @@ const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required to seed curriculum.");
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
+const buildTopicAssessment = (topicId: string) => {
+  const base = topicAssessments.find((item) => item.topicId === topicId);
+  if (!base) return undefined;
+
+  const topicLessonIds = new Set(
+    learningData.lessons.filter((lesson) => lesson.topicId === topicId).map((lesson) => lesson.id),
+  );
+  const lessonQuestions = learningData.lessons
+    .filter((lesson) => lesson.topicId === topicId)
+    .map((lesson) => learningData.exercises.find((exercise) => exercise.lessonId === lesson.id && exercise.type === "multiple-choice"))
+    .filter((exercise): exercise is Extract<(typeof learningData.exercises)[number], { type: "multiple-choice" }> => Boolean(exercise))
+    .slice(0, 3)
+    .map((exercise) => ({
+      id: `${topicId}-${exercise.id}`,
+      question: exercise.question,
+      options: exercise.options.slice(0, 4),
+      correctAnswer: exercise.correctAnswer,
+      explanation: exercise.explanation,
+    }));
+
+  return { ...base, questions: [...base.questions, ...lessonQuestions] };
+};
 const buildContent = (lessonId: string, lesson: (typeof learningData.lessons)[number]) => {
   const authored = lessonContent[lessonId];
   if (authored?.length) return authored;
@@ -29,6 +51,7 @@ const buildContent = (lessonId: string, lesson: (typeof learningData.lessons)[nu
 };
 
 const main = async () => {
+  validateCurriculum();
   await prisma.$transaction(async (tx) => {
     for (const level of learningData.levels) {
       await tx.curriculumLevel.upsert({
@@ -39,7 +62,7 @@ const main = async () => {
     }
     for (const topic of learningData.topics) {
       const reference = topicReference[topic.id];
-      const assessment = topicAssessments.find((item) => item.topicId === topic.id);
+      const assessment = buildTopicAssessment(topic.id);
       const optionalContent = {
         ...(reference ? { reference: asJson(reference) } : {}),
         ...(assessment ? { assessment: asJson(assessment) } : {}),
@@ -71,6 +94,8 @@ const main = async () => {
     topics: learningData.topics.length,
     lessons: learningData.lessons.length,
     exercises: learningData.exercises.length,
+    topicAssessments: learningData.topics.length,
+    questionsPerTopicAssessment: 5,
   });
 };
 
