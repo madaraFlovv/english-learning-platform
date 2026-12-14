@@ -30,7 +30,7 @@ const cookieOptions = {
 };
 
 const verifyOrigin = async (request: FastifyRequest, reply: FastifyReply) => {
-  if (request.headers.origin !== env.FRONTEND_ORIGIN) {
+  if (!env.FRONTEND_ORIGIN.includes(request.headers.origin ?? "")) {
     return reply.code(403).send({
       error: {
         code: "INVALID_ORIGIN",
