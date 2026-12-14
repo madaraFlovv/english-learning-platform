@@ -72,6 +72,19 @@ const TopicPage = () => {
         <span className={styles["topic-overview-caption"]}>{completedLessonsCount} из {lessons.length} уроков завершено</span>
       </section>
 
+      {topic.assessment?.questions.length ? (
+        <Link
+          to={`/topic/${topic.id}/assessment${isReferenceMode ? "?source=reference" : ""}`}
+          className={styles.assessmentLink}
+        >
+          <span>
+            <strong>Проверка знаний</strong>
+            <small>{topic.assessment.questions.length} вопросов по этой теме</small>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      ) : null}
+
       <section className={styles["topic-lessons-section"]}>
         <div className={styles["topic-lessons-heading"]}><div><span className={styles["section-eyebrow"]}>ЗАКРЕПЛЕНИЕ</span><h2>Уроки и практика</h2></div><span>{lessons.length} уроков</span></div>
         {lessons.length > 0 ? (

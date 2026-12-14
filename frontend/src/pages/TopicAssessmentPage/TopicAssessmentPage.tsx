@@ -1,20 +1,39 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { getTopicById } from "../../services/curriculumService";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { getLevelById, getTopicById } from "../../services/curriculumService";
+import { useProgress } from "../../context/ProgressContext";
+import { isLevelUnlocked } from "../../services/levelAccessService";
 import { submitTopicAssessment } from "../../services/progressService";
 import { ApiError } from "../../services/apiClient";
 import styles from "./TopicAssessmentPage.module.css";
 
 const TopicAssessmentPage = () => {
   const { topicId } = useParams();
+  const location = useLocation();
+  const { progress } = useProgress();
+  const isReferenceMode = new URLSearchParams(location.search).get("source") === "reference";
+  const sourceSuffix = isReferenceMode ? "?source=reference" : "";
   const topic = topicId ? getTopicById(topicId) : undefined;
+  const level = topic ? getLevelById(topic.levelId) : undefined;
   const assessment = topic?.assessment;
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ score: number; correctAnswers: number; totalQuestions: number; passed: boolean } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!topic || !assessment) return <main className={styles.page}><h1>Тест пока недоступен</h1><Link to="/">Вернуться к маршруту</Link></main>;
+  if (!topic || !assessment) {
+    return <main className={styles.page}><h1>Проверка знаний пока недоступна</h1><Link to="/">Вернуться к маршруту</Link></main>;
+  }
+
+  if (!isReferenceMode && level && !isLevelUnlocked(level.id, progress.highestVerifiedLevelId)) {
+    return (
+      <main className={styles.page}>
+        <h1>Уровень закрыт</h1>
+        <p>Пройди входной тест, чтобы открыть проверку знаний по этой теме.</p>
+        <Link to="/placement-test">Пройти входной тест</Link>
+      </main>
+    );
+  }
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -31,10 +50,10 @@ const TopicAssessmentPage = () => {
 
   return (
     <main className={styles.page}>
-      <Link to={"/topic/" + topic.id} className={styles.back}>← К теме</Link>
+      <Link to={`/topic/${topic.id}${sourceSuffix}`} className={styles.back}>← К теме</Link>
       <header className={styles.header}>
         <span className={styles.eyebrow}>ENGLISHLY · ПРОВЕРКА ЗНАНИЙ</span>
-        <h1>{result ? "Результат теста" : "Проверка темы: " + topic.title}</h1>
+        <h1>{result ? "Результат проверки" : "Проверка темы: " + topic.title}</h1>
         <p>{result ? "Результат сохранён в твоём профиле." : "Ответь на вопросы, чтобы проверить, насколько хорошо ты усвоил материал."}</p>
       </header>
       {result ? (
@@ -45,7 +64,7 @@ const TopicAssessmentPage = () => {
           <p>{result.passed ? "Отличная работа. Результат сохранён." : "Нужно набрать не менее 75%, чтобы успешно пройти проверку."}</p>
           <div className={styles.actions}>
             <button type="button" onClick={() => { setAnswers({}); setResult(null); setError(null); }}>Пройти ещё раз</button>
-            <Link to={"/topic/" + topic.id}>Вернуться к теме</Link>
+            <Link to={`/topic/${topic.id}${sourceSuffix}`}>Вернуться к теме</Link>
           </div>
         </section>
       ) : (
@@ -57,7 +76,13 @@ const TopicAssessmentPage = () => {
                 <h2>{question.question}</h2>
                 <div className={styles.options}>
                   {question.options.map((option) => (
-                    <button type="button" key={option} className={answers[question.id] === option ? styles.selected : ""} onClick={() => setAnswers((current) => ({ ...current, [question.id]: option }))}>
+                    <button
+                      type="button"
+                      key={option}
+                      aria-pressed={answers[question.id] === option}
+                      className={answers[question.id] === option ? styles.selected : ""}
+                      onClick={() => setAnswers((current) => ({ ...current, [question.id]: option }))}
+                    >
                       {option}
                     </button>
                   ))}
@@ -66,10 +91,18 @@ const TopicAssessmentPage = () => {
             ))}
           </div>
           {error && <p role="alert">{error}</p>}
-          <button type="button" className={styles.submit} disabled={isSubmitting || assessment.questions.some((question) => !answers[question.id])} onClick={handleSubmit}>{isSubmitting ? "Сохраняем результат…" : "Проверить ответы"} <span>→</span></button>
+          <button
+            type="button"
+            className={styles.submit}
+            disabled={isSubmitting || assessment.questions.some((question) => !answers[question.id])}
+            onClick={handleSubmit}
+          >
+            {isSubmitting ? "Сохраняем результат…" : "Проверить ответы"} <span>→</span>
+          </button>
         </>
       )}
     </main>
   );
 };
+
 export default TopicAssessmentPage;

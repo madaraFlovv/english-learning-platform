@@ -1,41 +1,205 @@
+<div align="center">
+
 # Englishly
 
-A web platform for learning English with a structured CEFR A1–C1 roadmap, topic reference, interactive lessons, exercises and a future AI tutor.
+**Персональная платформа для изучения английского языка по уровням CEFR**
 
-## Stack
+Учебный маршрут от A1 до C1 · интерактивные уроки · практика · проверка знаний · сохранение прогресса
 
-- Frontend: React 19, TypeScript, Vite, React Router and CSS Modules.
-- Backend: Node.js, TypeScript, Fastify 5 and Prisma 7.
-- Database: PostgreSQL.
-- Authentication: server-managed sessions in HttpOnly cookies.
+[Открыть Englishly](https://madaraflovv-english-learning-platform-1779.twc1.net)
 
-## Run locally
+</div>
 
-1. Configure and start the backend using [backend/README.md](backend/README.md).
-2. In another terminal:
+---
 
-```bash
-cd frontend
+## О проекте
+
+Englishly помогает изучать английский последовательно: пользователь проходит входную проверку уровня, получает доступ к соответствующему разделу программы, изучает темы и уроки, выполняет упражнения и отслеживает результаты в личном кабинете.
+
+Программа построена по уровням **CEFR A1–C1** и включает 5 уровней, 20 тематических разделов и 62 урока. Теоретические материалы содержат объяснения на русском языке и примеры на английском.
+
+## Возможности
+
+- Регистрация, вход и защищённая пользовательская сессия.
+- Входной тест из 20 вопросов с автоматическим определением уровня на сервере.
+- Учебный маршрут A1, A2, B1, B2 и C1 с ограничением доступа к неподтверждённым уровням.
+- Справочник грамматических тем с примерами и пояснениями.
+- Уроки с теоретическими материалами и практическими заданиями.
+- Проверки знаний по темам с сохранением результатов.
+- Сохранение прогресса, лучших результатов и серии учебных дней.
+- Личный кабинет с информацией об уровне и выполненных уроках.
+- Адаптивный интерфейс, светлая и тёмная темы.
+
+## Технологии
+
+| Часть | Технологии |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, React Router |
+| Стили | CSS Modules, CSS variables |
+| Backend | Node.js, TypeScript, Fastify 5 |
+| Валидация | Zod |
+| ORM | Prisma 7 |
+| База данных | PostgreSQL (Neon) |
+| Авторизация | HttpOnly cookies, серверные сессии |
+| Проверки | GitHub Actions, ESLint, TypeScript, Node.js Test Runner |
+
+## Архитектура
+
+```text
+Браузер
+  └── React + TypeScript
+        ├── Страницы и компоненты
+        ├── Контекст авторизации и прогресса
+        └── API-клиент
+              │
+              ▼
+        Fastify API (/api/v1)
+              ├── Авторизация и сессии
+              ├── Учебная программа
+              ├── Проверка уровня
+              ├── Проверки знаний по темам
+              ├── Прогресс пользователя
+              └── Health / Readiness
+                    │
+                    ▼
+              Prisma ORM
+                    │
+                    ▼
+              PostgreSQL
+```
+
+База данных хранит пользователей, сессии, учебную программу, упражнения, результаты проверок и прогресс. Содержимое программы поддерживается в исходном коде и загружается в базу командой seed.
+
+## Структура проекта
+
+```text
+english-learning-platform/
+├── backend/
+│   ├── prisma/             # Схема БД и миграции
+│   ├── scripts/            # Заполнение учебной программы
+│   └── src/
+│       ├── config/         # Конфигурация окружения
+│       ├── routes/         # API-маршруты
+│       ├── utils/          # Авторизация и бизнес-логика
+│       └── server.ts
+├── frontend/
+│   ├── src/
+│   │   ├── app/            # Маршрутизация
+│   │   ├── components/     # Общие компоненты
+│   │   ├── context/        # Состояние приложения
+│   │   ├── data/           # Исходные материалы программы
+│   │   ├── pages/          # Страницы
+│   │   ├── services/       # Работа с API
+│   │   └── styles/         # Общие стили
+│   └── vite.config.ts
+└── README.md
+```
+
+## Локальный запуск
+
+### Требования
+
+- Node.js 24 или совместимая актуальная LTS-версия.
+- npm.
+- PostgreSQL. Для текущего развёртывания используется Neon.
+
+### 1. Настройка backend
+
+В терминале PowerShell:
+
+```powershell
+cd backend
 npm ci
-cp .env.example .env
+Copy-Item .env.example .env
+```
+
+Заполни `backend/.env`:
+
+- `DATABASE_URL` — строка подключения к PostgreSQL для приложения.
+- `DIRECT_URL` — прямое подключение к PostgreSQL для Prisma CLI и миграций.
+- `FRONTEND_ORIGIN` — адрес frontend. Для локальной разработки оставь значения из примера.
+
+Затем выполни:
+
+```powershell
+npm run db:generate
+npx prisma migrate deploy
+npm run db:seed
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies local `/api` requests to the backend at http://localhost:3000.
+API будет доступен по адресу `http://localhost:3000`.
 
-## Verify
+### 2. Настройка frontend
 
-```bash
+Открой второй терминал:
+
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
+
+Открой [http://localhost:5173](http://localhost:5173). В режиме разработки Vite перенаправляет запросы `/api` на локальный backend.
+
+### 3. Проверка состояния API
+
+- [Health](https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1/health)
+- [Database readiness](https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1/health/ready)
+
+## Проверка проекта
+
+Frontend:
+
+```powershell
 cd frontend
 npm run build
 npm run lint
 ```
 
-In `backend/`, run `npm test` and `npm run build`.
+Backend:
 
-## Project documentation
+```powershell
+cd backend
+npm test
+npm run build
+```
 
-- [Project status](PROJECT_STATUS.md)
-- [Architecture](ARCHITECTURE.md)
-- [API contract](API_CONTRACT.md)
-- [Roadmap](ROADMAP.md)
+GitHub Actions автоматически проверяет сборку frontend, ESLint, генерацию Prisma Client, backend-тесты и сборку backend при push в `main` или `develop`, а также при pull request в `main`.
+
+## API
+
+Базовый путь: `/api/v1`.
+
+| Раздел | Основные маршруты |
+| --- | --- |
+| Авторизация | `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me` |
+| Учебная программа | `/curriculum` |
+| Прогресс | `/users/me/progress`, `/users/me/progress/current-level`, `/users/me/progress/lessons/:lessonId` |
+| Входной тест | `/placement-tests/attempts` |
+| Проверка темы | `/topics/:topicId/assessment-attempts` |
+| Состояние API | `/health`, `/health/ready` |
+
+## Безопасность и ограничения
+
+- Пароли хешируются с помощью scrypt.
+- Сессии используют случайные токены в HttpOnly cookies; в базе хранится хеш токена.
+- Доступ к пользовательским данным определяется серверной сессией.
+- Входной тест и проверки знаний по темам оцениваются на сервере.
+- Практические задания уроков проверяются в интерфейсе, а backend сохраняет переданный результат и лучший балл. Поэтому оценку практики урока пока нельзя считать защищённой от изменения со стороны клиента.
+- Секреты и реальные строки подключения не должны попадать в репозиторий.
+
+## Развёрнутая версия
+
+- **Frontend:** [Englishly](https://madaraflovv-english-learning-platform-1779.twc1.net)
+- **Backend API:** [Englishly API](https://madaraflovv-english-learning-platform-163e.twc1.net)
+- **Проверка базы данных:** [API readiness](https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1/health/ready)
+
+---
+
+<div align="center">
+
+**Englishly · Learn at your pace**
+
+</div>
