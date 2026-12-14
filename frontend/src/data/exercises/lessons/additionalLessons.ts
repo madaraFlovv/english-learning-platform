@@ -128,10 +128,10 @@ const extraPairs: Pair[] = [
   ["advanced-discussion","Which phrase acknowledges another person's view before disagreeing?",["That's completely wrong.","I see your point, but...","Whatever you say.","I won't discuss it."],"I see your point, but...","This phrase acknowledges the other perspective and introduces a tactful contrast.","Could you clarify what you mean ___ that statement?","by","What do you mean by...? is a natural way to ask for clarification."],
 ];
 
-const makeMultipleChoice = (row: Pair): ExerciseQuestion => ({
-  id: `${row[0]}-extra-1`,
+const makeMultipleChoice = (row: Pair, suffix = "extra", order = 20): ExerciseQuestion => ({
+  id: `${row[0]}-${suffix}-1`,
   lessonId: row[0],
-  order: 20,
+  order,
   type: "multiple-choice",
   question: row[1],
   options: row[2],
@@ -139,17 +139,20 @@ const makeMultipleChoice = (row: Pair): ExerciseQuestion => ({
   explanation: row[4],
 });
 
-const makeFill = (row: Pair): ExerciseQuestion => ({
-  id: `${row[0]}-extra-2`,
+const makeFill = (row: Pair, suffix = "extra", order = 21): ExerciseQuestion => ({
+  id: `${row[0]}-${suffix}-2`,
   lessonId: row[0],
-  order: 21,
+  order,
   type: "fill-in-the-blanks",
   sentence: row[5],
   correctAnswer: row[6],
   explanation: row[7],
 });
 
-export const additionalLessonExercises: ExerciseQuestion[] = [...pairs, ...extraPairs].flatMap((row) => [
-  makeMultipleChoice(row),
-  makeFill(row),
-]);
+export const additionalLessonExercises: ExerciseQuestion[] = [
+  ...pairs.flatMap((row) => [makeMultipleChoice(row), makeFill(row)]),
+  ...extraPairs.flatMap((row) => [
+    makeMultipleChoice(row, "review", 22),
+    makeFill(row, "review", 23),
+  ]),
+];
