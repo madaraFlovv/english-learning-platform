@@ -23,10 +23,21 @@ export const fetchProgress = async (userId: string): Promise<UserProgress> => {
   };
 };
 
-export const saveLessonProgress = (lessonId: string, score: number) =>
-  apiRequest<{ streakDays: number; lastActivityDate: string | null; lessonProgress: LessonProgress }>(
-    "/users/me/progress/lessons/" + encodeURIComponent(lessonId),
-    { method: "PUT", body: JSON.stringify({ score }) },
+export type ExerciseCheckResult = { isCorrect: boolean; correctAnswer: string; explanation: string };
+
+export const checkLessonExerciseAnswer = (lessonId: string, exerciseId: string, answer: string) =>
+  apiRequest<{ result: ExerciseCheckResult }>(
+    "/lessons/" + encodeURIComponent(lessonId) + "/exercise-checks",
+    { method: "POST", body: JSON.stringify({ exerciseId, answer }) },
+  );
+
+export const saveLessonProgress = (lessonId: string, answers: Record<string, string>) =>
+  apiRequest<{
+    correctAnswers: number; totalQuestions: number; score: number; streakDays: number;
+    lastActivityDate: string | null; lessonProgress: LessonProgress;
+  }>(
+    "/users/me/progress/lessons/" + encodeURIComponent(lessonId) + "/attempts",
+    { method: "POST", body: JSON.stringify({ answers }) },
   );
 
 export const submitTopicAssessment = (topicId: string, answers: Record<string, string>) =>
