@@ -71,8 +71,8 @@ export type MultipleChoiceExercise = {
   type: "multiple-choice";
   question: string;
   options: string[];
-  correctAnswer: string;
-  explanation: string;
+  correctAnswer?: string;
+  explanation?: string;
 };
 
 export type FillInTheBlanksExercise = {
