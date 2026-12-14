@@ -22,3 +22,10 @@
 @media(max-width:900px){.referenceSections{grid-template-columns:1fr}.referenceCard:last-child:nth-child(odd){grid-column:auto}.topic-lessons-list{grid-template-columns:1fr}}
 @media(max-width:650px){.topic-page{gap:22px}.topic-header{align-items:flex-start}.topic-header h1{font-size:31px}.topic-header-badge{width:66px;height:66px;border-radius:16px}.topic-header-badge span:first-child{font-size:22px}.referenceCard{padding:18px}.topicOverview{padding:19px}.topic-lessons-heading h2{font-size:20px}.topic-lesson-card{gap:10px;padding:14px}.topic-lesson-number{width:36px;height:36px}.topic-lesson-title-row{align-items:flex-start;flex-direction:column;gap:6px}.topic-lesson-arrow{width:27px;height:27px}}
 @media(max-width:420px){.topic-header-badge{display:none}}
+
+.assessmentLink{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border:1px solid #cbdccc;border-radius:16px;background:#edf5ee;color:#285e3d;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.assessmentLink:hover{transform:translateY(-2px);border-color:#8eaf96}
+.assessmentLink>span:first-child{display:flex;flex-direction:column;gap:5px}
+.assessmentLink strong{font-size:14px;font-weight:800}
+.assessmentLink small{color:#607967;font-size:11px}
+.assessmentLink>span:last-child{font-size:20px}

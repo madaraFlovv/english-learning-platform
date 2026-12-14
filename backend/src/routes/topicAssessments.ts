@@ -4,10 +4,15 @@ import { prisma } from "../lib/prisma.js";
 import { requireUserId } from "../utils/requireUser.js";
 import { requireTrustedOrigin } from "../utils/requireTrustedOrigin.js";
 
-const submissionSchema = z.object({ answers: z.record(z.string(), z.string().max(500)) });
+const submissionSchema = z.object({
+  answers: z.record(z.string(), z.string().max(500)).refine((answers) => Object.keys(answers).length <= 10),
+});
 
 export const registerTopicAssessmentRoutes = async (app: FastifyInstance) => {
-  app.post("/api/v1/topics/:topicId/assessment-attempts", { preHandler: requireTrustedOrigin }, async (request, reply) => {
+  app.post("/api/v1/topics/:topicId/assessment-attempts", {
+    preHandler: requireTrustedOrigin,
+    config: { rateLimit: { max: 10, timeWindow: "15 minutes" } },
+  }, async (request, reply) => {
     const userId = await requireUserId(request, reply);
     if (!userId) return;
     const params = z.object({ topicId: z.string().min(1).max(120) }).safeParse(request.params);
@@ -19,10 +24,13 @@ export const registerTopicAssessmentRoutes = async (app: FastifyInstance) => {
     const assessment = topic?.assessment as { questions?: { id: string; correctAnswer: string }[] } | null;
     const questions = assessment?.questions;
     if (!questions?.length) return reply.code(404).send({ error: { code: "ASSESSMENT_NOT_FOUND", message: "This topic has no assessment." } });
-    if (questions.some((question) => typeof body.data.answers[question.id] !== "string")) {
+    if (
+      questions.some((question) => typeof body.data.answers[question.id] !== "string") ||
+      Object.keys(body.data.answers).some((answerId) => !questions.some((question) => question.id === answerId))
+    ) {
       return reply.code(400).send({ error: { code: "INCOMPLETE_ASSESSMENT", message: "Answer every question before submitting." } });
     }
-    const correctAnswers = questions.filter((question) => body.data.answers[question.id]?.trim() === question.correctAnswer).length;
+    const correctAnswers = questions.filter((question) => body.data.answers[question.id]?.trim().toLowerCase() === question.correctAnswer.trim().toLowerCase()).length;
     const score = Math.round((correctAnswers / questions.length) * 100);
     const passed = score >= 75;
     const attempt = await prisma.topicAssessmentAttempt.create({

@@ -9,24 +9,6 @@ const lessonParamsSchema = z.object({
 });
 const currentLevelSchema = z.object({ levelId: z.enum(["a1", "a2", "b1", "b2", "c1"]) });
 const levelOrder = ["a1", "a2", "b1", "b2", "c1"];
-const knownLessonIds = new Set([
-  "introductions", "personal-information", "numbers-and-dates", "present-simple",
-  "present-simple-affirmative", "present-simple-third-person", "present-simple-adverbs", "present-simple-practice",
-  "present-simple-negatives", "present-simple-questions", "question-words", "daily-routines",
-  "family-and-friends", "food-and-drinks", "past-simple-introduction", "past-simple-regular",
-  "past-simple-irregular", "future-will", "future-going-to", "future-comparison",
-  "countable-uncountable", "some-any", "much-many", "comparative-adjectives",
-  "superlative-adjectives", "as-as", "present-perfect-introduction", "present-perfect-ever-never",
-  "present-perfect-for-since", "past-continuous-introduction", "past-continuous-interruptions",
-  "past-continuous-storytelling", "modal-ability", "modal-obligation", "modal-advice",
-  "zero-conditional", "first-conditional", "conditional-practice", "past-perfect",
-  "present-perfect-continuous", "perfect-tenses-comparison", "second-conditional",
-  "third-conditional", "mixed-conditionals", "reported-statements", "reported-questions",
-  "reported-commands", "passive-voice", "defining-relative-clauses", "non-defining-relative-clauses",
-  "inversion", "cleft-sentences", "ellipsis-substitution", "modal-deduction-present",
-  "modal-deduction-past", "modal-perfect-forms", "advanced-collocations", "idioms-and-expressions",
-  "register-and-style", "academic-writing", "argumentation", "advanced-discussion",
-]);
 const lessonResultSchema = z.object({
   score: z.number().int().min(0).max(100),
 });
@@ -109,7 +91,11 @@ export const registerProgressRoutes = async (app: FastifyInstance) => {
 
     const { lessonId } = params.data;
     const { score } = body.data;
-    if (!knownLessonIds.has(lessonId)) {
+    const knownLesson = await prisma.curriculumLesson.findUnique({
+      where: { id: lessonId },
+      select: { id: true },
+    });
+    if (!knownLesson) {
       return reply.code(404).send({
         error: { code: "LESSON_NOT_FOUND", message: "This lesson does not exist in the curriculum." },
       });
