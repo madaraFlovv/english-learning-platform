@@ -51,6 +51,7 @@ const buildContent = (lessonId: string, lesson: (typeof learningData.lessons)[nu
 };
 
 const main = async () => {
+  validateCurriculum();
   await prisma.$transaction(async (tx) => {
     for (const level of learningData.levels) {
       await tx.curriculumLevel.upsert({
@@ -93,6 +94,8 @@ const main = async () => {
     topics: learningData.topics.length,
     lessons: learningData.lessons.length,
     exercises: learningData.exercises.length,
+    topicAssessments: learningData.topics.length,
+    questionsPerTopicAssessment: 5,
   });
 };
 
