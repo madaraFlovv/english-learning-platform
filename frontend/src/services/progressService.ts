@@ -74,22 +74,3 @@ export const recordVerifiedLevelProgress = (currentProgress: UserProgress, level
     currentLevelId: currentVerifiedLevel ? currentProgress.currentLevelId : levelId,
   };
 };
-
-export const completeLessonProgress = (currentProgress: UserProgress, lessonId: string, score: number): UserProgress => {
-  const normalizedScore = Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : 0;
-  const existingLessonProgress = currentProgress.lessonProgress.find((item) => item.lessonId === lessonId);
-  const updatedLessonProgress: LessonProgress = {
-    lessonId,
-    status: "completed",
-    bestScore: Math.max(existingLessonProgress?.bestScore ?? 0, normalizedScore),
-    completedAt: new Date().toISOString(),
-  };
-  const lessonProgress = existingLessonProgress
-    ? currentProgress.lessonProgress.map((item) => item.lessonId === lessonId ? updatedLessonProgress : item)
-    : [...currentProgress.lessonProgress, updatedLessonProgress];
-  return {
-    ...currentProgress,
-    lessonProgress,
-    completedLessonsCount: lessonProgress.filter((item) => item.status === "completed").length,
-  };
-};
