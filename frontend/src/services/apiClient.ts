@@ -27,8 +27,13 @@ type ApiErrorResponse = {
   };
 };
 
+// Local development uses the Vite proxy. Production falls back to the deployed
+// Timeweb API; VITE_API_BASE_URL can still override it per environment.
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? "/api/v1"
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.PROD
+    ? "https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1"
+    : "/api/v1")
 ).replace(/\/+$/, "");
 
 const readResponseBody = async (response: Response): Promise<unknown> => {
