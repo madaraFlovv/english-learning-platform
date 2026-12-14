@@ -228,7 +228,21 @@ const LandingPage = () => {
             </div>
 
             <div className={styles["lesson-decoration"]} aria-hidden="true">
-              <span className={styles["decoration-letter"]}>Aa</span>
+              <svg
+                className={styles["decoration-icon"]}
+                viewBox="0 0 48 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M24 13.5C19.5 10.5 13.5 10 7.5 12V34C13.5 32 19.5 32.5 24 36C28.5 32.5 34.5 32 40.5 34V12C34.5 10 28.5 10.5 24 13.5Z"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M24 14V35.5M13 18.5C16 18 18.5 18.5 20.5 19.5M13 25C16 24.5 18.5 25 20.5 26M35 18.5C32 18 29.5 18.5 27.5 19.5M35 25C32 24.5 29.5 25 27.5 26" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+              </svg>
               <span className={styles["decoration-caption"]}>GRAMMAR</span>
             </div>
           </div>
