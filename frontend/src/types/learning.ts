@@ -71,16 +71,11 @@ export type MultipleChoiceExercise = {
   type: "multiple-choice";
   question: string;
   options: string[];
-  correctAnswer: string;
-  explanation: string;
 };
 
 export type FillInTheBlanksExercise = {
   type: "fill-in-the-blanks";
   sentence: string;
-  correctAnswer: string;
-  acceptedAnswers?: string[];
-  explanation: string;
 };
 
 export type ExerciseBase = {

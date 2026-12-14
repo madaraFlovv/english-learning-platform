@@ -23,15 +23,26 @@ export const fetchProgress = async (userId: string): Promise<UserProgress> => {
   };
 };
 
-export const saveLessonProgress = (lessonId: string, score: number) =>
-  apiRequest<{ streakDays: number; lastActivityDate: string | null; lessonProgress: LessonProgress }>(
-    "/users/me/progress/lessons/" + encodeURIComponent(lessonId),
-    { method: "PUT", body: JSON.stringify({ score }) },
+export type ExerciseCheckResult = { isCorrect: boolean; correctAnswer: string; explanation: string };
+
+export const checkLessonExerciseAnswer = (lessonId: string, exerciseId: string, answer: string) =>
+  apiRequest<{ result: ExerciseCheckResult }>(
+    "/lessons/" + encodeURIComponent(lessonId) + "/exercise-checks",
+    { method: "POST", body: JSON.stringify({ exerciseId, answer }) },
   );
 
-export const submitTopicAssessment = (topicId: string, answers: Record<string, string>) =>
+export const saveLessonProgress = (lessonId: string, answers: Record<string, string>) =>
+  apiRequest<{
+    correctAnswers: number; totalQuestions: number; score: number; streakDays: number;
+    lastActivityDate: string | null; lessonProgress: LessonProgress;
+  }>(
+    "/users/me/progress/lessons/" + encodeURIComponent(lessonId) + "/attempts",
+    { method: "POST", body: JSON.stringify({ answers }) },
+  );
+
+export const submitTopicAssessment = (topicId: string, answers: Record<string, string>, source?: "reference") =>
   apiRequest<{ attempt: { id: string; correctAnswers: number; totalQuestions: number; score: number; passed: boolean; createdAt: string } }>(
-    "/topics/" + encodeURIComponent(topicId) + "/assessment-attempts",
+    "/topics/" + encodeURIComponent(topicId) + "/assessment-attempts" + (source ? "?source=" + source : ""),
     { method: "POST", body: JSON.stringify({ answers }) },
   );
 
@@ -61,24 +72,5 @@ export const recordVerifiedLevelProgress = (currentProgress: UserProgress, level
     ...currentProgress,
     highestVerifiedLevelId: levelId,
     currentLevelId: currentVerifiedLevel ? currentProgress.currentLevelId : levelId,
-  };
-};
-
-export const completeLessonProgress = (currentProgress: UserProgress, lessonId: string, score: number): UserProgress => {
-  const normalizedScore = Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : 0;
-  const existingLessonProgress = currentProgress.lessonProgress.find((item) => item.lessonId === lessonId);
-  const updatedLessonProgress: LessonProgress = {
-    lessonId,
-    status: "completed",
-    bestScore: Math.max(existingLessonProgress?.bestScore ?? 0, normalizedScore),
-    completedAt: new Date().toISOString(),
-  };
-  const lessonProgress = existingLessonProgress
-    ? currentProgress.lessonProgress.map((item) => item.lessonId === lessonId ? updatedLessonProgress : item)
-    : [...currentProgress.lessonProgress, updatedLessonProgress];
-  return {
-    ...currentProgress,
-    lessonProgress,
-    completedLessonsCount: lessonProgress.filter((item) => item.status === "completed").length,
   };
 };

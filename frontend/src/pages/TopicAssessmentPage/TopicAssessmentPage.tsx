@@ -7,7 +7,7 @@ import { submitTopicAssessment } from "../../services/progressService";
 import { ApiError } from "../../services/apiClient";
 import styles from "./TopicAssessmentPage.module.css";
 
-const TopicAssessmentPage = () => {
+const TopicAssessmentPageContent = () => {
   const { topicId } = useParams();
   const location = useLocation();
   const { progress } = useProgress();
@@ -39,7 +39,7 @@ const TopicAssessmentPage = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      const response = await submitTopicAssessment(topic.id, answers);
+      const response = await submitTopicAssessment(topic.id, answers, isReferenceMode ? "reference" : undefined);
       setResult(response.attempt);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Не удалось сохранить результат. Попробуй ещё раз.");
@@ -103,6 +103,11 @@ const TopicAssessmentPage = () => {
       )}
     </main>
   );
+};
+
+const TopicAssessmentPage = () => {
+  const { topicId } = useParams();
+  return <TopicAssessmentPageContent key={topicId ?? "missing"} />;
 };
 
 export default TopicAssessmentPage;

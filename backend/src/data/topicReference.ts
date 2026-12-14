@@ -2,7 +2,7 @@ export type TopicReferenceExample = { english: string; russian: string; note?: s
 export type TopicReferenceSection = { title: string; explanation: string; examples: TopicReferenceExample[]; tip?: string };
 export type TopicReference = { introduction: string; sections: TopicReferenceSection[] };
 
-const section = (title: string, explanation: string, examples: TopicReferenceExample[], tip?: string): TopicReferenceSection => ({ title, explanation, examples, tip });
+const section = (title: string, explanation: string, examples: TopicReferenceExample[], tip?: string): TopicReferenceSection => ({ title, explanation, examples, ...(tip ? { tip } : {}) });
 
 export const topicReference: Record<string, TopicReference> = {
   "a1-getting-started": {

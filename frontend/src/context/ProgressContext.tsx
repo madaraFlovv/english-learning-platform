@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import {
-  completeLessonProgress,
   fetchProgress,
   getProgress,
   recordVerifiedLevelProgress,
@@ -15,7 +14,7 @@ type ProgressContextValue = {
   progress: UserProgress;
   isProgressLoading: boolean;
   progressError: string | null;
-  completeLesson: (lessonId: string, score: number) => Promise<void>;
+  completeLesson: (lessonId: string, answers: Record<string, string>) => Promise<{ correctAnswers: number; totalQuestions: number; score: number }>;
   setCurrentLevel: (levelId: string) => Promise<void>;
   recordVerifiedLevel: (levelId: string) => void;
   refreshProgress: () => Promise<void>;
@@ -78,21 +77,16 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
     }));
   };
 
-  const completeLesson = async (lessonId: string, score: number) => {
-    const previous = progress;
-    const optimistic = completeLessonProgress(previous, lessonId, score);
-    setState({ userId, progress: optimistic });
+  const completeLesson = async (lessonId: string, answers: Record<string, string>) => {
     try {
-      const response = await saveLessonProgress(lessonId, score);
+      const response = await saveLessonProgress(lessonId, answers);
       setState((current) => {
         if (current.userId !== userId) return current;
         const saved = response.lessonProgress;
         const lessonProgress = current.progress.lessonProgress.map((item) =>
           item.lessonId === lessonId ? { ...item, ...saved } : item,
         );
-        if (!lessonProgress.some((item) => item.lessonId === lessonId)) {
-          lessonProgress.push(saved);
-        }
+        if (!lessonProgress.some((item) => item.lessonId === lessonId)) lessonProgress.push(saved);
         return {
           userId,
           progress: {
@@ -104,8 +98,9 @@ export const ProgressProvider = ({ children }: ProgressProviderProps) => {
           },
         };
       });
+      setProgressError(null);
+      return { correctAnswers: response.correctAnswers, totalQuestions: response.totalQuestions, score: response.score };
     } catch (error: unknown) {
-      setState({ userId, progress: previous });
       setProgressError("Не удалось сохранить результат урока. Попробуй завершить его ещё раз.");
       throw error;
     }

@@ -27,14 +27,9 @@ type ApiErrorResponse = {
   };
 };
 
-// Always use the supplied public API host in production so a stale
-// VITE_API_BASE_URL (for example localhost) cannot break the deployed app.
-// Local development keeps the optional override and Vite proxy.
-const API_BASE_URL = (
-  import.meta.env.PROD
-    ? "https://madaraflovv-english-learning-platform-163e.twc1.net/api/v1"
-    : import.meta.env.VITE_API_BASE_URL ?? "/api/v1"
-).replace(/\/+$/, "");
+// Vite loads .env.production for deployed builds. A deployment-level
+// VITE_API_BASE_URL overrides that file; local development uses the Vite proxy.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").trim().replace(/\/+$/, "");
 
 const readResponseBody = async (response: Response): Promise<unknown> => {
   if (response.status === 204) return undefined;

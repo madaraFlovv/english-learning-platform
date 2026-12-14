@@ -1,6 +1,6 @@
-import type { ExerciseQuestion } from "../../../types/learning";
+import type { ExerciseQuestion } from "../../types.js";
 
-export type { ExerciseQuestion } from "../../../types/learning";
+export type { ExerciseQuestion } from "../../types.js";
 
 export const presentSimpleQuestions: ExerciseQuestion[] = [
   {

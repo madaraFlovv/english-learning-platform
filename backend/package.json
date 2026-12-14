@@ -10,8 +10,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "test": "tsx --test src/utils/placementScoring.test.ts",
-    "db:seed": "tsx scripts/seedCurriculum.ts"
+    "test": "tsx --test src/utils/placementScoring.test.ts src/utils/lessonExerciseScoring.test.ts src/utils/progressRules.test.ts src/routes/topicAssessments.test.ts src/routes/progress.test.ts",
+    "db:seed": "tsx scripts/seedCurriculum.ts",
+    "db:validate": "tsx scripts/seedCurriculum.ts --validate-only"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",
@@ -30,5 +31,10 @@
     "prisma": "^7.0.0",
     "tsx": "^4.0.0",
     "typescript": "^6.0.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

@@ -1,10 +1,10 @@
 import { PrismaClient, CEFRLevel } from "../src/generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
-import { learningData } from "../../frontend/src/data/learningData.ts";
-import { lessonContent } from "../../frontend/src/data/exercises/lessons/lessonContent.ts";
-import { topicReference } from "../../frontend/src/data/topicReference.ts";
-import { topicAssessments } from "../../frontend/src/data/topicAssessments.ts";
+import { learningData } from "../src/data/learningData.js";
+import { lessonContent } from "../src/data/exercises/lessons/lessonContent.js";
+import { topicReference } from "../src/data/topicReference.js";
+import { topicAssessments } from "../src/data/topicAssessments.js";
 
 const asJson = (value: unknown) => JSON.parse(JSON.stringify(value));
 
@@ -14,12 +14,27 @@ if (!databaseUrl) throw new Error("DATABASE_URL is required to seed curriculum."
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
 
 const validateCurriculum = () => {
-  const exerciseIds = new Set<string>();
-  for (const exercise of learningData.exercises) {
-    if (exerciseIds.has(exercise.id)) {
-      throw new Error(`Duplicate exercise id: ${exercise.id}`);
-    }
-    exerciseIds.add(exercise.id);
+  const assertUniqueIds = (label: string, ids: string[]) => {
+    if (new Set(ids).size !== ids.length) throw new Error(`Duplicate ${label} ID detected.`);
+  };
+
+  assertUniqueIds("level", learningData.levels.map((item) => item.id));
+  assertUniqueIds("topic", learningData.topics.map((item) => item.id));
+  assertUniqueIds("lesson", learningData.lessons.map((item) => item.id));
+  assertUniqueIds("exercise", learningData.exercises.map((item) => item.id));
+
+  if (learningData.levels.length !== 5 || learningData.topics.length !== 20 || learningData.lessons.length !== 62) {
+    throw new Error("The CEFR curriculum must contain 5 levels, 20 topics and 62 lessons.");
+  }
+
+  const levelIds = new Set(learningData.levels.map((item) => item.id));
+  const topicIds = new Set(learningData.topics.map((item) => item.id));
+  const lessonIds = new Set(learningData.lessons.map((item) => item.id));
+  const invalidTopics = learningData.topics.filter((topic) => !levelIds.has(topic.levelId));
+  const invalidLessons = learningData.lessons.filter((lesson) => !topicIds.has(lesson.topicId));
+  const invalidExercises = learningData.exercises.filter((exercise) => !lessonIds.has(exercise.lessonId));
+  if (invalidTopics.length || invalidLessons.length || invalidExercises.length) {
+    throw new Error("Curriculum contains a topic, lesson or exercise with a missing parent record.");
   }
 
   const lessonsWithWrongQuestionCount = learningData.lessons
@@ -42,15 +57,36 @@ const validateCurriculum = () => {
       `Missing topic assessments for topics: ${topicsWithoutAssessment.map((topic) => topic.id).join(", ")}`,
     );
   }
+
+  for (const topic of learningData.topics) {
+    const assessment = buildTopicAssessment(topic.id);
+    const questions = assessment?.questions ?? [];
+    assertUniqueIds(`assessment question in ${topic.id}`, questions.map((question) => question.id));
+    if (questions.length === 0 || questions.length > 10 || questions.some((question) =>
+      !question.question.trim() || typeof question.correctAnswer !== "string" ||
+      question.options.length !== 4 || question.options.some((option) => !option.trim())
+    )) {
+      throw new Error(`Invalid assessment questions for topic: ${topic.id}`);
+    }
+  }
+
+  for (const exercise of learningData.exercises) {
+    if (!exercise.correctAnswer.trim() || !exercise.explanation.trim()) {
+      throw new Error(`Exercise ${exercise.id} is missing its answer or explanation.`);
+    }
+    if (exercise.type === "multiple-choice" && (exercise.options.length < 2 || !exercise.question.trim())) {
+      throw new Error(`Multiple-choice exercise ${exercise.id} is invalid.`);
+    }
+    if (exercise.type === "fill-in-the-blanks" && !exercise.sentence.trim()) {
+      throw new Error(`Fill-in-the-blanks exercise ${exercise.id} is invalid.`);
+    }
+  }
 };
 
 const buildTopicAssessment = (topicId: string) => {
   const base = topicAssessments.find((item) => item.topicId === topicId);
   if (!base) return undefined;
 
-  const topicLessonIds = new Set(
-    learningData.lessons.filter((lesson) => lesson.topicId === topicId).map((lesson) => lesson.id),
-  );
   const lessonQuestions = learningData.lessons
     .filter((lesson) => lesson.topicId === topicId)
     .map((lesson) => learningData.exercises.find((exercise) => exercise.lessonId === lesson.id && exercise.type === "multiple-choice"))
@@ -83,6 +119,16 @@ const buildContent = (lessonId: string, lesson: (typeof learningData.lessons)[nu
 
 const main = async () => {
   validateCurriculum();
+  if (process.argv.includes("--validate-only")) {
+    console.log("Curriculum validation passed:", {
+      levels: learningData.levels.length,
+      topics: learningData.topics.length,
+      lessons: learningData.lessons.length,
+      exercises: learningData.exercises.length,
+      topicAssessments: learningData.topics.length,
+    });
+    return;
+  }
   await prisma.$transaction(async (tx) => {
     for (const level of learningData.levels) {
       await tx.curriculumLevel.upsert({

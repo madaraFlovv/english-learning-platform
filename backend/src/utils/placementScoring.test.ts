@@ -32,4 +32,5 @@ test("missing and unknown question IDs are rejected", () => {
   delete missing["c1-4"];
   assert.throws(() => evaluatePlacementAnswers(missing));
   assert.throws(() => evaluatePlacementAnswers({ ...allCorrect(), unknown: "answer" }));
+  assert.throws(() => evaluatePlacementAnswers({ ...allCorrect(), toString: "answer" }));
 });

@@ -1,4 +1,4 @@
-import type { ExerciseQuestion } from "../../../types/learning";
+import type { ExerciseQuestion } from "../../types.js";
 
 export const foundationQuestions: ExerciseQuestion[] = [
   { id: "introductions-1", lessonId: "introductions", order: 1, type: "multiple-choice", question: "Choose the appropriate greeting at 9 a.m.", options: ["Good night", "Good morning", "Good evening", "See you"], correctAnswer: "Good morning", explanation: "Use Good morning from early morning until around midday." },

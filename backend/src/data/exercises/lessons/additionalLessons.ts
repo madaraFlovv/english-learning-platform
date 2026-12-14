@@ -1,4 +1,4 @@
-import type { ExerciseQuestion } from "../../../types/learning";
+import type { ExerciseQuestion } from "../../types.js";
 
 type Pair = [string, string, string[], string, string, string, string, string];
 

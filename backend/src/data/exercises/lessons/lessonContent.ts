@@ -1,4 +1,4 @@
-import type { LessonContentBlock } from "../../../types/learning";
+import type { LessonContentBlock } from "../../types.js";
 
 export const lessonContent: Record<string, LessonContentBlock[]> = {
   "present-simple": [
